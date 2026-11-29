@@ -29,6 +29,6 @@
         "若本机已有 ToDesk_Service，卸载时需管理员 PowerShell 才能删掉。",
         "不强制安装/卸载 ToDeskAudio.sys；卸载后内核音频驱动可能残留。",
         "若已有 D:\\Program\\ToDesk\\config.ini，首次安装会迁入 persist。",
-        "manifest 为 nightly（无 hash）；官网 CDN 可能同址换包，与 dorado todesk / steam 同策略。"
+        "manifest 为 nightly（无 hash；常青 ToDesk_Setup.exe），与 dorado 同策略；客户端可自更新。"
     ]
 }
