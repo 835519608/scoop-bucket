@@ -70,7 +70,7 @@ Scoop 的 JSON 不能定义变量，每个 hook 用同一行模板，只改末�
 | hbuilderx | 目录联接：`AppData/HBuilder X`、`LocalAppData/HBuilder X`；Scoop `persist: plugins` |
 | uuyc | 目录联接：`LocalAppData/GameViewer`、`ProgramData/Netease/GameViewer` |
 | motty | Scoop `persist: motty-data`（官方便携目录；≥0.3.2 已兼容 `current` 联接） |
-| workbuddy-cn | 目录联接：`UserProfile/.workbuddy`、`AppData/WorkBuddy` → persist |
+| workbuddy-cn | 目录联接：`UserProfile/.workbuddy`、`AppData/WorkBuddy` → persist；5.12+：`activation.record` + `WorkBuddyUpdateService`（需管理员）+ 静默 `WorkBuddy-Launch.vbs` 解析 `current` 联接启动 |
 | codebuddy-cn | Scoop `persist: data` + 联接 `AppData/CodeBuddy CN`、`LocalAppData/CodeBuddy CN`、`UserProfile/.codebuddy` |
 | cursor | Scoop `persist: data` + 联接 `AppData/Cursor`、`UserProfile/.cursor`（Crashpad / CLI） |
 | cursor327 | 同 cursor；独立 `persist\\cursor327`（与最新版并存时后装者接管 C 盘联接） |

@@ -15,28 +15,36 @@
     "installer": {
         "script": [
             "Get-Item \"$dir\\`$PLUGINSDIR\\app*.7z\" | Select-Object -First 1 | Expand-7zipArchive -DestinationPath $dir",
-            "Remove-Item \"$dir\\`$*\", \"$dir\\Uninst*\" -Force -Recurse -ErrorAction Ignore"
+            "Remove-Item \"$dir\\`$*\", \"$dir\\Uninst*\" -Force -Recurse -ErrorAction Ignore",
+            "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/workbuddy-cn/install_launcher.ps1'"
         ]
     },
     "bin": [
         [
-            "WorkBuddy.exe",
+            "WorkBuddy-Launch.vbs",
             "workbuddy-cn"
         ]
     ],
     "shortcuts": [
         [
-            "WorkBuddy.exe",
-            "WorkBuddy"
+            "WorkBuddy-Launch.vbs",
+            "WorkBuddy",
+            "",
+            "WorkBuddy.exe"
         ]
     ],
     "notes": [
         "国内版办公 Agent：登录走 workbuddy.cn（微信/手机号）。IDE / MCP 请装 scoop-bucket/codebuddy-cn。",
+        "5.12+ versioned 布局：快捷方式/shim 走 current\\WorkBuddy-Launch.vbs（静默解析 Junction 后再启动 stub）；勿直接点 current\\WorkBuddy.exe。",
+        "post_install 写 activation.record 并注册 WorkBuddyUpdateService（需管理员）。用户数据在 D: persist；ProgramData\\WorkBuddy\\logs 仅服务日志。",
         "不要与 Scoop extras 的国际版 workbuddy（workbuddy.ai / WorkBuddyAI）同机抢同一安装目录；安装前请先：scoop uninstall workbuddy",
         "用户数据联接：%USERPROFILE%\\.workbuddy、%APPDATA%\\WorkBuddy → persist（对齐 sdoog）。国际版 .workbuddy-ai 不迁移。"
     ],
     "post_install": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/workbuddy-cn/post_install.ps1'",
     "pre_uninstall": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/workbuddy-cn/pre_uninstall.ps1'",
+    "uninstaller": {
+        "script": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/workbuddy-cn/uninstall.ps1'"
+    },
     "checkver": {
         "url": "https://www.workbuddy.cn/v2/update?platform=workbuddy-win32-x64-user",
         "regex": "WorkBuddy-win32-x64-user-(?<version>\\d+(?:\\.\\d+)+)-(?<sha>[0-9a-f]+)\\.exe"
