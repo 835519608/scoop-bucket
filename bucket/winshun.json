@@ -1,10 +1,10 @@
 {
-    "version": "0.69.0",
+    "version": "0.71.0",
     "description": "Win顺 (WinShun)：文件 / 文件夹 / 内容搜索",
     "homepage": "https://github.com/LingCore/WinShun",
     "license": "MIT",
-    "url": "https://github.com/LingCore/WinShun/releases/download/v0.69.0/WinShun-0.69.0-x64-portable.zip",
-    "hash": "0d27e1af6f2799499f78b0c6ea9d1a484e513e1ec6231b68b4a33dca4c90e1ed",
+    "url": "https://github.com/LingCore/WinShun/releases/download/v0.71.0/WinShun-0.71.0-x64-portable.zip",
+    "hash": "9df4c776a89dd8241471a9c254a8452270c97319db4de47fa8b0f2699cea9122",
     "extract_dir": "WinShun",
     "bin": "bin\\ws.exe",
     "shortcuts": [
