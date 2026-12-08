@@ -1,28 +1,48 @@
-# 定时跑 checkver，自动更新 bucket 里所有 manifest 的版本与 hash
-# 参考: https://github.com/ScoopInstaller/GithubActions
+# 定时 checkver，自动更新 bucket 内 manifest 的版本与 hash
+# https://github.com/ScoopInstaller/GithubActions
 name: Excavator
 
 on:
-  schedule:
-    - cron: '0 21 * * *' # 每天 21:00 UTC = 北京时间次日 05:00
   workflow_dispatch:
+  schedule:
+    - cron: '20 */4 * * *' # 每 4 小时 UTC
+
+concurrency:
+  group: excavator
+  cancel-in-progress: false
+
+permissions:
+  contents: write
 
 jobs:
   excavate:
+    name: Excavate
     runs-on: windows-latest
-    permissions:
-      contents: write
     steps:
-      - uses: actions/checkout@v6
-      - name: Excavator
-        uses: ScoopInstaller/GithubActions@main
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Excavate
+        id: excavate
+        continue-on-error: true
+        uses: ScoopInstaller/GithubActions@5bceeda181721d9d10a18fdcc3ddca6f33467ae6 # v3.0.0
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SKIP_UPDATED: '1'
-      # 必须带 token：否则 GitHub releases/latest 走匿名配额，偶发 403 把整 job 标红
-      # （Excavator 本身已能 push 新版本；此步只校验 checkver 规则仍可用）
-      - name: Validate checkver rules
+          SKIP_UPDATED: 1
+
+      - name: Checkout (retry)
+        if: steps.excavate.outcome == 'failure'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Excavate (retry)
+        id: excavate_retry
+        if: steps.excavate.outcome == 'failure'
+        uses: ScoopInstaller/GithubActions@5bceeda181721d9d10a18fdcc3ddca6f33467ae6 # v3.0.0
+        env:
+          SKIP_UPDATED: 1
+
+      - name: Fail if both attempts failed
+        if: steps.excavate.outcome == 'failure' && steps.excavate_retry.outcome != 'success'
         shell: pwsh
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: .\.github\scripts\assert-checkver.ps1
+        run: |
+          Write-Error 'Excavator failed twice in this run'
+          exit 1

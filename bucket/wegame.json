@@ -26,11 +26,9 @@
         "client_config"
     ],
     "notes": [
-        "安装包按 extras-cn/aki：Setup.exe #/dl.7z 再解内层 WeGameSetup.exe。",
-        "Scoop persist：downloads / games / data / config / client_config（游戏库升级不丢）。",
+        "Scoop persist：downloads / games / data / config / client_config。",
         "%APPDATA%\\Tencent\\WeGame → persist/AppData。",
-        "客户端会自更新，Scoop 版本号可能落后；日常以客户端热更为主。",
-        "若已有 D:\\Program\\WeGame，首次安装会把 data/config 等迁入 persist。"
+        "客户端会自更新，Scoop 版本号可能落后。"
     ],
     "checkver": {
         "url": "https://pc.qq.com/detail/1/detail_23761.html",
