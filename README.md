@@ -15,6 +15,9 @@ scoop update *
 | 应用 | 说明 |
 |------|------|
 | altrun | AltRun 启动器 |
+| argus | 现代 Windows 任务管理器 |
+| arke | 不卡顿的 Windows 文件管理器 |
+| winc | 轻量桌面编辑器（Rust + CPUI） |
 | pixpin | 截图 / 贴图 / OCR |
 | dbx | 数据库管理 |
 | moor | 本地 MCP 网关 |
@@ -40,7 +43,7 @@ scoop update *
 | metatrader4 | MT4 便携模板（半手动；多开 `bin/mt-clone.ps1`） |
 | metatrader5 | MT5 便携模板（半手动；多开 `bin/mt-clone.ps1`） |
 
-用户数据在 Scoop `persist`（部分应用另把 C 盘目录联到 persist）。
+用户数据在 Scoop `persist`（AppData / LocalAppData / 用户目录经 Junction 联到 persist，避免占 C 盘系统盘空间——前提是 Scoop 根目录不在 C:）。
 
 ## 仓库
 

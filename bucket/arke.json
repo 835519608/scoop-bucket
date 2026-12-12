@@ -1,0 +1,49 @@
+{
+    "version": "0.12.3",
+    "description": "不卡顿的 Windows 文件管理器（Rust + GPUI）",
+    "homepage": "https://github.com/Koimsurai/Arke",
+    "license": "AGPL-3.0-only",
+    "notes": [
+        "便携单文件：arke.exe。",
+        "%APPDATA%\\Arke、%LOCALAPPDATA%\\Arke → persist（Junction）。",
+        "请用 scoop update arke；卸载时会 --uninstall 清理可选的搜索服务 / 默认打开等系统改动。"
+    ],
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/Koimsurai/Arke/releases/download/v0.12.3/arke-0.12.3.exe#/arke.exe",
+            "hash": "961a3376eb408df4acb08a6335c090e6407ec81d4bf93bbf3296d02ba75420cc"
+        },
+        "arm64": {
+            "url": "https://github.com/Koimsurai/Arke/releases/download/v0.12.3/arke-0.12.3-arm64.exe#/arke.exe",
+            "hash": "20e354794987026b0ef9db410d9a7a020a4204eb0f1175e71c4a7645927eddd3"
+        }
+    },
+    "bin": "arke.exe",
+    "shortcuts": [
+        [
+            "arke.exe",
+            "Arke"
+        ]
+    ],
+    "post_install": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/arke/post_install.ps1'",
+    "pre_uninstall": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/arke/pre_uninstall.ps1'",
+    "checkver": {
+        "github": "https://github.com/Koimsurai/Arke"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/Koimsurai/Arke/releases/download/v$version/arke-$version.exe#/arke.exe",
+                "hash": {
+                    "url": "https://github.com/Koimsurai/Arke/releases/download/v$version/arke-$version.exe.sha256"
+                }
+            },
+            "arm64": {
+                "url": "https://github.com/Koimsurai/Arke/releases/download/v$version/arke-$version-arm64.exe#/arke.exe",
+                "hash": {
+                    "url": "https://github.com/Koimsurai/Arke/releases/download/v$version/arke-$version-arm64.exe.sha256"
+                }
+            }
+        }
+    }
+}

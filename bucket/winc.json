@@ -1,0 +1,58 @@
+{
+    "version": "0.2.991",
+    "description": "更轻、更快的桌面编辑器（Rust + CPUI）",
+    "homepage": "https://winc.si",
+    "license": "GPL-3.0-or-later",
+    "notes": [
+        "便携 ZIP：设置与状态在 persist\\data（程序旁 data/）。",
+        "%APPDATA%\\winc → 同一 persist\\data（Junction 兜底；曾用安装版会自动迁入）。",
+        "请用 scoop update winc，不要依赖应用内更新。"
+    ],
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/DEEIX-AI/Winc/releases/download/v0.2.991/Winc-0.2.991-windows-x64-portable.zip",
+            "hash": "3fb1ff81dca87a955a99f86f7671d821d5100bec5591282ea8bb00ba2acb75aa"
+        },
+        "arm64": {
+            "url": "https://github.com/DEEIX-AI/Winc/releases/download/v0.2.991/Winc-0.2.991-windows-arm64-portable.zip",
+            "hash": "e56e84285c25a2addc45ee52deeb08f8caffda670a8c0461a789661284d146a7"
+        }
+    },
+    "bin": [
+        [
+            "winc.exe",
+            "winc",
+            "--launcher"
+        ]
+    ],
+    "shortcuts": [
+        [
+            "winc.exe",
+            "Winc"
+        ]
+    ],
+    "persist": "data",
+    "post_install": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/winc/post_install.ps1'",
+    "pre_uninstall": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/winc/pre_uninstall.ps1'",
+    "checkver": {
+        "github": "https://github.com/DEEIX-AI/Winc"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/DEEIX-AI/Winc/releases/download/v$version/Winc-$version-windows-x64-portable.zip",
+                "hash": {
+                    "url": "$baseurl/SHA256SUMS",
+                    "find": "Winc-$version-windows-x64-portable\\.zip"
+                }
+            },
+            "arm64": {
+                "url": "https://github.com/DEEIX-AI/Winc/releases/download/v$version/Winc-$version-windows-arm64-portable.zip",
+                "hash": {
+                    "url": "$baseurl/SHA256SUMS",
+                    "find": "Winc-$version-windows-arm64-portable\\.zip"
+                }
+            }
+        }
+    }
+}

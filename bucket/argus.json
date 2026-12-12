@@ -1,0 +1,52 @@
+{
+    "version": "0.8.0",
+    "description": "现代 Windows 任务管理器（Rust + GPUI Kit）",
+    "homepage": "https://argustask.com",
+    "license": "AGPL-3.0-or-later",
+    "notes": [
+        "便携单文件：Argus.exe。",
+        "%APPDATA%\\dev.argus.taskmanager、%LOCALAPPDATA%\\dev.argus.taskmanager → persist（Junction）。",
+        "便携版无应用内更新，请用 scoop update argus。",
+        "需要特权服务时官方更推荐安装版；便携版在用户可写目录安装特权服务有提权风险，见官方权限文档。"
+    ],
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/Ray-lea/Argus/releases/download/v0.8.0/Argus_0.8.0_x64.exe#/Argus.exe",
+            "hash": "cb58ed8061b9457cd30c8088fac00eba2efef4f2d23942c8344169c26aae993b"
+        },
+        "arm64": {
+            "url": "https://github.com/Ray-lea/Argus/releases/download/v0.8.0/Argus_0.8.0_arm64.exe#/Argus.exe",
+            "hash": "ab54b6219121f622f497afd58c12f42b5ad332bf41c4c1c3f46a0137874918cc"
+        }
+    },
+    "bin": "Argus.exe",
+    "shortcuts": [
+        [
+            "Argus.exe",
+            "Argus"
+        ]
+    ],
+    "post_install": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/argus/post_install.ps1'",
+    "pre_uninstall": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/argus/pre_uninstall.ps1'",
+    "checkver": {
+        "github": "https://github.com/Ray-lea/Argus"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/Ray-lea/Argus/releases/download/v$version/Argus_$version_x64.exe#/Argus.exe",
+                "hash": {
+                    "url": "$baseurl/SHA256SUMS.txt",
+                    "find": "Argus_$version_x64\\.exe"
+                }
+            },
+            "arm64": {
+                "url": "https://github.com/Ray-lea/Argus/releases/download/v$version/Argus_$version_arm64.exe#/Argus.exe",
+                "hash": {
+                    "url": "$baseurl/SHA256SUMS.txt",
+                    "find": "Argus_$version_arm64\\.exe"
+                }
+            }
+        }
+    }
+}
