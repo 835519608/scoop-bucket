@@ -1,5 +1,5 @@
 {
-    "version": "0.2.991",
+    "version": "0.3.601",
     "description": "更轻、更快的桌面编辑器（Rust + CPUI）",
     "homepage": "https://winc.si",
     "license": "GPL-3.0-or-later",
@@ -10,12 +10,12 @@
     ],
     "architecture": {
         "64bit": {
-            "url": "https://github.com/DEEIX-AI/Winc/releases/download/v0.2.991/Winc-0.2.991-windows-x64-portable.zip",
-            "hash": "3fb1ff81dca87a955a99f86f7671d821d5100bec5591282ea8bb00ba2acb75aa"
+            "url": "https://github.com/DEEIX-AI/Winc/releases/download/v0.3.601/Winc-0.3.601-windows-x64-portable.zip",
+            "hash": "c6192bd8a7d91369c524899862547c570a6929cb6d1c156fc2c501b75ad0c293"
         },
         "arm64": {
-            "url": "https://github.com/DEEIX-AI/Winc/releases/download/v0.2.991/Winc-0.2.991-windows-arm64-portable.zip",
-            "hash": "e56e84285c25a2addc45ee52deeb08f8caffda670a8c0461a789661284d146a7"
+            "url": "https://github.com/DEEIX-AI/Winc/releases/download/v0.3.601/Winc-0.3.601-windows-arm64-portable.zip",
+            "hash": "7f67187b4ebfe89a936291967671ef950dd39f9db1fd4542c90997470a6f7220"
         }
     },
     "bin": [
