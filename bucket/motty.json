@@ -1,5 +1,5 @@
 {
-    "version": "0.4.77",
+    "version": "0.4.79",
     "description": "原生 SSH 工作台：终端、SFTP、端口转发、VNC/RDP 与 AI 助手同窗（Go + Viva，无 WebView）",
     "homepage": "https://github.com/t8y2/motty",
     "license": "Apache-2.0",
@@ -11,12 +11,12 @@
     ],
     "architecture": {
         "64bit": {
-            "url": "https://github.com/t8y2/motty/releases/download/v0.4.77/motty-0.4.77-windows-amd64.zip",
-            "hash": "b9e5c4ee778a9218889a498651142742ada6b7f17ab38667d1773f85fb87d3fb"
+            "url": "https://github.com/t8y2/motty/releases/download/v0.4.79/motty-0.4.79-windows-amd64.zip",
+            "hash": "731a1667a5f9c0b0459b9496257236096148785b1a5e554bf0427fadcf6eb9fe"
         },
         "arm64": {
-            "url": "https://github.com/t8y2/motty/releases/download/v0.4.77/motty-0.4.77-windows-arm64.zip",
-            "hash": "e0a18c40c9c90811336323aef482ad4dd87fb85e0b0c1b314a0227b3bc2587ca"
+            "url": "https://github.com/t8y2/motty/releases/download/v0.4.79/motty-0.4.79-windows-arm64.zip",
+            "hash": "e372896da20babe033744e93f7e85bbafeae5495d7635d54f1b9387664001255"
         }
     },
     "bin": "motty.exe",
