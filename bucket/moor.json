@@ -1,12 +1,12 @@
 {
-    "version": "0.9.5",
+    "version": "0.9.6",
     "description": "本地 MCP 网关：聚合多个 MCP 服务器、按 Profile 过滤工具、审计与托盘常驻。",
     "homepage": "https://github.com/varandrew/moor",
     "license": "Apache-2.0",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/varandrew/moor/releases/download/v0.9.5/Moor_0.9.5_x64-setup.exe",
-            "hash": "ae4b6678e84517e4a169c4f6754bd16865ddb16b226ccbc548f9590f916f88fe"
+            "url": "https://github.com/varandrew/moor/releases/download/v0.9.6/Moor_0.9.6_x64-setup.exe",
+            "hash": "c1ea661f88a439aea2bb2a57c8a87b53a79726468cbdf31c7d9b27ebbbd8f759"
         }
     },
     "bin": [
