@@ -3,27 +3,41 @@
 Install-PersistDataLinks -Mappings $persistMappings -Log:$true
 
 # URL Protocol / App Paths for dingtalk://
-$registryScope = if ($global) { 'HKEY_LOCAL_MACHINE' } else { 'HKEY_CURRENT_USER' }
-$schemeReg = (Join-Path $dir 'DingtalkScheme.exe').Replace('\', '\\')
-$launcherReg = (Join-Path $dir 'DingTalkLauncher.exe').Replace('\', '\\')
-$dirReg = $dir.Replace('\', '\\')
-$regFile = Join-Path $dir 'install-dingtalk.reg'
-@"
-Windows Registry Editor Version 5.00
-[$registryScope\SOFTWARE\Classes\dingtalk]
-"URL Protocol"=""
-[$registryScope\SOFTWARE\Classes\dingtalk\Shell\Open\Command]
-@="\"$schemeReg\" %1"
-[$registryScope\SOFTWARE\Classes\dingtalkscheme]
-"URL Protocol"=""
-[$registryScope\SOFTWARE\Classes\dingtalkscheme\Shell\Open\Command]
-@="\"$schemeReg\" %1"
-[$registryScope\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\DingTalk.exe]
-@="$launcherReg"
-"path"="$dirReg"
-[HKEY_CURRENT_USER\SOFTWARE\DingTalk\Package]
-"auto_start"=dword:00000000
-[HKEY_CURRENT_USER\SOFTWARE\DingTalk\Scheme]
-"DingTalk"="$schemeReg"
-"@ | Set-Content -Path $regFile -Encoding Unicode
-reg.exe import $regFile 2>$null | Out-Null
+# Native registry cmdlets only: no reg.exe dependency (reg.exe is blocked in restricted/sandboxed shells)
+$scope = if ($global) { 'HKLM:' } else { 'HKCU:' }
+$scheme = Join-Path $dir 'DingtalkScheme.exe'
+$launcher = Join-Path $dir 'DingTalkLauncher.exe'
+
+function Initialize-RegKey([string]$Path) {
+    if (-not (Test-Path -LiteralPath $Path)) { New-Item -Path $Path -Force | Out-Null }
+    $Path
+}
+
+function Set-RegDefault([string]$Path, [string]$Value) {
+    Set-Item -LiteralPath (Initialize-RegKey $Path) -Value $Value
+}
+
+function Set-RegString([string]$Path, [string]$Name, [string]$Value) {
+    $key = Initialize-RegKey $Path
+    New-ItemProperty -LiteralPath $key -Name $Name -Value $Value -PropertyType String -Force | Out-Null
+}
+
+$dingtalk = "$scope\SOFTWARE\Classes\dingtalk"
+$dingtalkscheme = "$scope\SOFTWARE\Classes\dingtalkscheme"
+$appPaths = "$scope\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\DingTalk.exe"
+$command = '"' + $scheme + '" %1'
+
+Set-RegDefault $dingtalk ''
+Set-RegString $dingtalk 'URL Protocol' ''
+Set-RegDefault "$dingtalk\Shell\Open\Command" $command
+
+Set-RegDefault $dingtalkscheme ''
+Set-RegString $dingtalkscheme 'URL Protocol' ''
+Set-RegDefault "$dingtalkscheme\Shell\Open\Command" $command
+
+Set-RegDefault $appPaths $launcher
+Set-RegString $appPaths 'path' $dir
+
+$package = Initialize-RegKey 'HKCU:\SOFTWARE\DingTalk\Package'
+New-ItemProperty -LiteralPath $package -Name 'auto_start' -Value 0 -PropertyType DWord -Force | Out-Null
+Set-RegString 'HKCU:\SOFTWARE\DingTalk\Scheme' 'DingTalk' $scheme
