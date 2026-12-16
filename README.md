@@ -15,6 +15,7 @@ scoop update *
 | 应用 | 说明 |
 |------|------|
 | altrun | AltRun 启动器 |
+| winmemorycleaner | RAM 清理（替代 Mem Reduct） |
 | argus | 现代 Windows 任务管理器 |
 | arke | 不卡顿的 Windows 文件管理器 |
 | winc | 轻量桌面编辑器（Rust + CPUI） |

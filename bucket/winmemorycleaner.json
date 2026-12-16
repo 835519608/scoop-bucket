@@ -1,0 +1,29 @@
+{
+    "version": "3.0.8",
+    "description": "便携 RAM 清理（原生 Windows API；替代 Mem Reduct）",
+    "homepage": "https://winmemorycleaner.com",
+    "license": "GPL-3.0-or-later",
+    "notes": [
+        "需管理员权限运行；设置在 HKLM\\Software\\WinMemoryCleaner（非 AppData，无法 Junction 到 persist）。",
+        "需要 .NET Framework 4.x；请用 scoop update winmemorycleaner，不必依赖应用内更新。"
+    ],
+    "url": "https://github.com/IgorMundstein/WinMemoryCleaner/releases/download/3.0.8/WinMemoryCleaner.exe",
+    "hash": "8b68d56c6ee28740f76513f21b21f5a1018f0ef291467b3f3d39d43daf0c0f2f",
+    "bin": "WinMemoryCleaner.exe",
+    "shortcuts": [
+        [
+            "WinMemoryCleaner.exe",
+            "WinMemoryCleaner"
+        ]
+    ],
+    "checkver": {
+        "github": "https://github.com/IgorMundstein/WinMemoryCleaner"
+    },
+    "autoupdate": {
+        "url": "https://github.com/IgorMundstein/WinMemoryCleaner/releases/download/$version/WinMemoryCleaner.exe",
+        "hash": {
+            "url": "$baseurl/checksums.txt",
+            "find": "WinMemoryCleaner\\.exe"
+        }
+    }
+}
