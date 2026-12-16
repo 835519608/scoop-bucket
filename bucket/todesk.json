@@ -1,12 +1,13 @@
 {
-    "version": "nightly",
+    "version": "5.5.0.0",
     "description": "ToDesk 远程桌面（Scoop 解包；LocalAppData 联接 persist）",
     "homepage": "https://www.todesk.com/",
     "license": {
         "identifier": "Proprietary",
         "url": "https://www.todesk.com/licence.html"
     },
-    "url": "https://dl.todesk.com/windows/ToDesk_Setup.exe#/dl.7z",
+    "url": "https://dl.todesk.com/irrigation/ToDesk_5.5.0.0.exe#/dl.7z",
+    "hash": "6e513c0f4f484296a52bc7927b05ec43124e92a357829cf7616c4afebf2002d9",
     "installer": {
         "script": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\\\*\\\\bin\\\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/todesk/install.ps1'"
     },
@@ -29,6 +30,21 @@
         "若本机已有 ToDesk_Service，卸载时需管理员 PowerShell 才能删掉。",
         "不强制安装/卸载 ToDeskAudio.sys；卸载后内核音频驱动可能残留。",
         "若已有 D:\\Program\\ToDesk\\config.ini，首次安装会迁入 persist。",
-        "manifest 为 nightly（无 hash；常青 ToDesk_Setup.exe），与 dorado 同策略；客户端可自更新。"
-    ]
+        "版本化 checkver：从官网 download.html 抓稳定版直链与版本号，Excavator 每 4h 自动更新；灰度版(win_link_gray)不采用。"
+    ],
+    "checkver": {
+        "script": [
+            "$h = (Invoke-WebRequest -Uri 'https://www.todesk.com/download.html' -UseBasicParsing).Content -replace [regex]::Escape('\\u002F'),'/'",
+            "if ($h -match 'win_link:\"(https://dl\\.todesk\\.com/irrigation/ToDesk_([\\d.]+)\\.exe)\"') {",
+            "    \"$($Matches[2])=====$($Matches[1])\"",
+            "}"
+        ],
+        "regex": "(?<version>[\\d.]+)=====(?<url>.*)"
+    },
+    "autoupdate": {
+        "url": "$matchUrl",
+        "hash": {
+            "mode": "download"
+        }
+    }
 }

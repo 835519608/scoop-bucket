@@ -1,13 +1,13 @@
 {
-    "version": "6.3.0.1042",
+    "version": "6.7.5.11133",
     "description": "WeGame 腾讯游戏平台（Scoop 解包；游戏库 persist；C 盘 AppData 联接）",
     "homepage": "https://www.wegame.com.cn/",
     "license": {
         "identifier": "Proprietary",
         "url": "https://www.wegame.com.cn/contract"
     },
-    "url": "https://dldir1.qq.com/tgc/wegame/full/WeGameSetup6.3.0.1042_gjwegame_0_0.exe#/dl.7z",
-    "hash": "996c3dfaa0e34851a116c9d44e263ca808de5af30e2e8d06c4f25cd944093fad",
+    "url": "https://dldir1.qq.com/tgc/wegame/full/WeGameSetup6.7.5.11133_gj.exe#/dl.7z",
+    "hash": "1463d914c155ac1df403581a0bceb39ae55be1c5551bfad7ab46911cd1809952",
     "pre_install": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\\\*\\\\bin\\\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/wegame/pre_install.ps1'",
     "post_install": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\\\*\\\\bin\\\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/wegame/post_install.ps1'",
     "pre_uninstall": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\\\*\\\\bin\\\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/wegame/pre_uninstall.ps1'",
@@ -28,13 +28,14 @@
     "notes": [
         "Scoop persist：downloads / games / data / config / client_config。",
         "%APPDATA%\\Tencent\\WeGame → persist/AppData。",
-        "客户端会自更新，Scoop 版本号可能落后。"
+        "客户端会自更新，Scoop 版本号可能落后。",
+        "6.7.x 起安装包命名由 WeGameSetup<ver>_gjwegame_0_0.exe 改为 WeGameSetup<ver>_gj.exe（外层 NSIS 包内含 WeGameSetup.exe，结构与旧包一致）。"
     ],
     "checkver": {
         "url": "https://pc.qq.com/detail/1/detail_23761.html",
         "regex": "最新(?<version>[\\d.]+)官方正式版WeGame"
     },
     "autoupdate": {
-        "url": "https://dldir1.qq.com/tgc/wegame/full/WeGameSetup$version_gjwegame_0_0.exe#/dl.7z"
+        "url": "https://dldir1.qq.com/tgc/wegame/full/WeGameSetup$version_gj.exe#/dl.7z"
     }
 }
