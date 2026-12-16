@@ -1,13 +1,13 @@
 {
-    "version": "6.25.5",
+    "version": "6.26.0",
     "description": "网易 UU 加速器（安装需管理员；C 盘用户数据联接到 persist）",
     "homepage": "https://uu.163.com/",
     "license": {
         "identifier": "Proprietary",
         "url": "https://uu.163.com/"
     },
-    "url": "https://uu.gdl.netease.com/5263/UU-6.25.5.exe?key1=0aa1067d03515bb61fb6564d895e478f&key2=6b1d4e74&n=UU-6.25.5.exe#/UU-6.25.5.exe",
-    "hash": "2973a169828c56298537f9d4154e127c41ec89745025e1ac08477bb4e430a385",
+    "url": "https://uu.gdl.netease.com/5264/UU-6.26.0.exe?key1=d16cc0512c2545dfea409f254fd3bfff&key2=6b22d6ee&n=UU-6.26.0.exe#/UU-6.26.0.exe",
+    "hash": "d010058192bb117a7e1fd424057b18ed8d506f9bbeeb02567675d0eeacb4dfd2",
     "installer": {
         "script": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/uu/install.ps1'"
     },
