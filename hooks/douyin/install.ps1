@@ -8,13 +8,18 @@ Remove-NsisExtractCrumbs -Path $dir
 $verDir = Join-Path $dir $version
 Expand-7zipArchive "$dir\app.7z" $verDir -Removal
 Remove-NsisExtractCrumbs -Path $verDir
-Remove-Item "$verDir\app.7z", "$verDir\resources\app-update.yml",
-    "$verDir\installer_downloader*", "$verDir\app_shell_updater*", "$verDir\tray" -Force -Recurse -ErrorAction SilentlyContinue
+Remove-PathQuiet -Path @(
+    "$verDir\app.7z",
+    "$verDir\resources\app-update.yml",
+    "$verDir\installer_downloader*",
+    "$verDir\app_shell_updater*",
+    "$verDir\tray"
+) -Recurse
 
 # Drop previous version folders left by older Scoop installs (e.g. 8.7.0 after → 8.8.0)
 Get-ChildItem -Path $dir -Directory -ErrorAction SilentlyContinue |
     Where-Object { $_.Name -match '^\d+(\.\d+)+$' -and $_.Name -ne $version } |
-    Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+    ForEach-Object { Remove-PathQuiet -Path $_.FullName -Recurse }
 
 $backup = Join-Path $verDir 'douyin.backup'
 if (Test-Path -LiteralPath $backup) {

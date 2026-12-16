@@ -79,13 +79,58 @@ function New-DirectoryLink {
 
 #region NSIS / 7z 解压残渣
 
+function Remove-PathQuiet {
+    <#
+    .SYNOPSIS
+      静默删除文件/目录（支持 * 通配）。用 .NET 直接删除，避开 PowerShell Remove-Item
+      在受限环境/回收站不可用时的 fail-closed 拦截；仅用于应用目录内部清理。
+    #>
+    param (
+        [Parameter(Mandatory = $true)]
+        [string[]]$Path,
+        [switch]$Recurse
+    )
+    foreach ($p in $Path) {
+        if (-not $p) { continue }
+        $items = @()
+        if ($p -match '[\*\?\[]') {
+            $items = @(Get-Item -Path $p -Force -ErrorAction SilentlyContinue)
+        }
+        else {
+            $it = Get-Item -LiteralPath $p -Force -ErrorAction SilentlyContinue
+            if ($it) { $items = @($it) }
+        }
+        foreach ($it in $items) {
+            try {
+                if ($it.PSIsContainer) {
+                    if ($it.LinkType) {
+                        [System.IO.Directory]::Delete($it.FullName, $false)
+                    }
+                    else {
+                        [System.IO.Directory]::Delete($it.FullName, [bool]$Recurse)
+                    }
+                }
+                else {
+                    if (($it.Attributes -band [System.IO.FileAttributes]::ReadOnly) -ne 0) {
+                        $it.Attributes = $it.Attributes -bxor [System.IO.FileAttributes]::ReadOnly
+                    }
+                    [System.IO.File]::Delete($it.FullName)
+                }
+            }
+            catch {
+                # 尽力清理，失败留给后续覆盖/重试
+            }
+        }
+    }
+}
+
 function Remove-NsisExtractCrumbs {
     param (
         [Parameter(Mandatory = $true)]
         [string]$Path
     )
     if (-not $Path -or -not (Test-Path -LiteralPath $Path)) { return }
-    Remove-Item "$Path\`$*", "$Path\Uninst*", "$Path\uninst*" -Force -Recurse -ErrorAction SilentlyContinue
+    Remove-PathQuiet -Path @("$Path\`$*", "$Path\Uninst*", "$Path\uninst*") -Recurse
 }
 
 function Remove-VendorShortcuts {

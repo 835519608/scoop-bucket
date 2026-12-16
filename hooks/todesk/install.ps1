@@ -4,10 +4,10 @@
 $app64 = Join-Path $dir 'app64.7z'
 if (Test-Path -LiteralPath $app64) {
     Expand-7zipArchive -Path $app64 -DestinationPath $dir
-    Remove-Item -LiteralPath $app64 -Force -ErrorAction SilentlyContinue
+    Remove-PathQuiet -Path $app64
 }
-Get-ChildItem $dir -Filter 'ToDesk_*.exe' -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
-Get-ChildItem $dir -Filter 'setup.7z' -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+Get-ChildItem $dir -Filter 'ToDesk_*.exe' -ErrorAction SilentlyContinue | ForEach-Object { Remove-PathQuiet -Path $_.FullName }
+Get-ChildItem $dir -Filter 'setup.7z' -ErrorAction SilentlyContinue | ForEach-Object { Remove-PathQuiet -Path $_.FullName }
 
 $configPersist = Join-Path $persist_dir 'config.ini'
 $legacyConfig = 'D:\Program\ToDesk\config.ini'

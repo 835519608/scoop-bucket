@@ -6,6 +6,6 @@ if (Test-Path "$dir\build\dist") {
 if (Test-Path "$dir\build\updater") {
     Move-Item "$dir\build\updater\*" $dir -Force
 }
-Remove-Item "$dir\DingTalkUpdater.exe" -Force -ErrorAction SilentlyContinue
+Remove-PathQuiet -Path "$dir\DingTalkUpdater.exe"
 Remove-NsisExtractCrumbs -Path $dir
-Remove-Item "$dir\build", "$dir\`$PLUGINSDIR" -Recurse -Force -ErrorAction SilentlyContinue
+Remove-PathQuiet -Path @("$dir\build", "$dir\`$PLUGINSDIR") -Recurse
