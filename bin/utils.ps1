@@ -41,7 +41,12 @@ function Remove-DirectoryLink {
     if (-not (Test-Path $LinkPath)) { return }
     $item = Get-Item -Path $LinkPath -Force -ErrorAction SilentlyContinue
     if ($item -and $item.LinkType) {
-        Remove-Item -LiteralPath $LinkPath -Force -ErrorAction SilentlyContinue
+        # 用 .NET 删除 reparse point 本身（不跟随到目标，不受安全删除/回收站策略影响）
+        try {
+            [System.IO.Directory]::Delete($LinkPath, $false)
+        } catch {
+            Remove-Item -LiteralPath $LinkPath -Force -ErrorAction SilentlyContinue
+        }
         if ($Log) { info "[scoop-bucket] Removed $($item.LinkType): $LinkPath" }
         return
     }
