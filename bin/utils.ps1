@@ -43,6 +43,9 @@ function Remove-DirectoryLink {
     if ($item -and $item.LinkType) {
         # 用 .NET 删除 reparse point 本身（不跟随到目标，不受安全删除/回收站策略影响）
         try {
+            if (($item.Attributes -band [System.IO.FileAttributes]::ReadOnly) -ne 0) {
+                $item.Attributes = $item.Attributes -bxor [System.IO.FileAttributes]::ReadOnly
+            }
             [System.IO.Directory]::Delete($LinkPath, $false)
         } catch {
             Remove-Item -LiteralPath $LinkPath -Force -ErrorAction SilentlyContinue
