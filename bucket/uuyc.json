@@ -1,13 +1,13 @@
 {
-    "version": "4.51.1.7265",
+    "version": "4.51.0.7252",
     "description": "网易UU远程，提供低延迟远程连接与云游戏体验。",
     "homepage": "https://uuyc.163.com/",
     "license": {
         "identifier": "Proprietary",
         "url": "https://uuyc.163.com/"
     },
-    "url": "https://a56.gdl.netease.com/UURemote_Setup_4.51.1.7265_1211141020_gwqd.exe?key1=dbb61dd38caefa2446f1a435b457676d&key2=6b23a7db&n=uuyc_4.51.1.exe",
-    "hash": "f4c4cfce83cfd4c4c488a131d11d9024dbb90415647ea525f633d326286c8453",
+    "url": "https://a56.gdl.netease.com/UURemote_Setup_4.51.0.7252_1211125223_gwqd.exe?key1=3f4bfc3bf8e8532147772483fb9d4aec&key2=6b2424b3&n=uuyc_4.51.0.exe",
+    "hash": "02654f71e2cfcec25c846fdd3078bd01c4bb1774d7ad4a0d474aff01d71e43e3",
     "installer": {
         "script": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/uuyc/install.ps1'"
     },
