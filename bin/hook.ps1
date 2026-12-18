@@ -1,6 +1,12 @@
-﻿# manifest hook 入口：加载 utils.ps1 并执行 hooks/<app>/<phase>.ps1
+﻿# manifest hook 入口：加载 utils.ps1，按 phase 自动 persist / 停进程 / 清厂商图标，再执行 hooks/<app>/<phase>.ps1
 # manifest 中一行（仅改末尾路径）:
 #   & ((Get-ChildItem (Join-Path $scoopdir 'buckets\*\bin\hook.ps1') -EA SilentlyContinue | Select-Object -First 1).FullName) 'hooks/<app>/post_install.ps1'
+# 无额外逻辑时可用 hooks/_shared/post_install.ps1 或 pre_uninstall.ps1（只跑自动收尾）。
+#
+# hooks/<app>/persist.ps1 可选变量：
+#   $persistMappings            — Install/Uninstall-PersistDataLinks
+#   $vendorShortcutExtraNames   — Clear-CurrentAppVendorShortcuts -ExtraNames
+#   $stopProcessNames           — 卸载阶段 Stop-ScoopAppProcesses（支持 Get-Process 通配）
 
 param (
     [Parameter(Mandatory = $true, Position = 0)]
@@ -17,16 +23,64 @@ if (-not (Get-Command -Name warn -ErrorAction SilentlyContinue)) {
 
 . (Join-Path $PSScriptRoot 'utils.ps1')
 
-$hookPath = Join-Path (Split-Path $PSScriptRoot -Parent) ($HookRelPath -replace '/', '\')
-if (-not (Test-Path -LiteralPath $hookPath)) {
+$bucketRoot = Split-Path $PSScriptRoot -Parent
+$hookRelWin = $HookRelPath -replace '/', '\'
+$hookPath = Join-Path $bucketRoot $hookRelWin
+$hookLeaf = [System.IO.Path]::GetFileNameWithoutExtension($hookRelWin)
+
+# Scoop 提供 $app；调试或缺省时从 hooks/<app>/... 解析（忽略 _shared）
+$hookApp = $app
+if (-not $hookApp -and $hookRelWin -match '(?i)^hooks\\(?!_shared\\)([^\\]+)\\') {
+    $hookApp = $Matches[1]
+}
+
+$installPhases = @('install', 'post_install', 'install_launcher')
+$uninstallPhases = @('uninstall', 'pre_uninstall', 'post_uninstall')
+$shortcutPhases = $installPhases + $uninstallPhases
+
+# 每调一次 hook 重置，避免上一 app 的变量泄漏
+$persistMappings = $null
+$vendorShortcutExtraNames = @()
+$stopProcessNames = @()
+
+if ($hookApp) {
+    $persistFile = Join-Path $bucketRoot "hooks\$hookApp\persist.ps1"
+    if (Test-Path -LiteralPath $persistFile) {
+        . $persistFile
+    }
+}
+
+if (($hookLeaf -in $uninstallPhases) -and $stopProcessNames -and $stopProcessNames.Count -gt 0) {
+    Stop-ScoopAppProcesses -ProcessNames $stopProcessNames
+}
+
+if (($hookLeaf -in $installPhases) -and $persistMappings -and $persistMappings.Count -gt 0) {
+    Install-PersistDataLinks -Mappings $persistMappings -Log:$true
+}
+
+# post_uninstall：先拆联接再跑脚本（如 uuyc 清残留实目录）。
+# pre_uninstall / uninstall：先跑脚本再拆（如 arke 卸载时仍需读 AppData 联接）。
+$uninstallPersistBeforeScript = ($hookLeaf -eq 'post_uninstall')
+if ($uninstallPersistBeforeScript -and $persistMappings -and $persistMappings.Count -gt 0) {
+    Uninstall-PersistDataLinks -Mappings $persistMappings -Log:$true
+}
+
+if (Test-Path -LiteralPath $hookPath) {
+    . $hookPath
+}
+elseif ($hookRelWin -notmatch '(?i)^hooks\\_shared\\') {
     # 已安装的旧 manifest 仍可能引用已删除的 hook；升级/卸载时跳过，避免整次操作失败。
     Write-Warning "Hook script not found (skipped): $hookPath"
-    return
 }
-. $hookPath
 
-# 安装/卸载后统一清厂商桌面与非 Scoop Apps 开始菜单图标，只留 Scoop Apps。
-$hookLeaf = [System.IO.Path]::GetFileNameWithoutExtension(($HookRelPath -replace '/', '\'))
-if ($hookLeaf -in @('install', 'post_install', 'install_launcher', 'uninstall', 'pre_uninstall', 'post_uninstall')) {
-    Clear-CurrentAppVendorShortcuts -Log
+if ((-not $uninstallPersistBeforeScript) -and ($hookLeaf -in $uninstallPhases) -and $persistMappings -and $persistMappings.Count -gt 0) {
+    Uninstall-PersistDataLinks -Mappings $persistMappings -Log:$true
+}
+
+if ($hookLeaf -in $shortcutPhases) {
+    $extra = @()
+    if ($vendorShortcutExtraNames -and $vendorShortcutExtraNames.Count -gt 0) {
+        $extra = @($vendorShortcutExtraNames)
+    }
+    Clear-CurrentAppVendorShortcuts -ExtraNames $extra -Log
 }

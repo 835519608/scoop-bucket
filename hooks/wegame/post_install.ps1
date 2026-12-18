@@ -1,4 +1,4 @@
-﻿# Merge previous D:\Program\WeGame into Scoop persist (Scoop may already seed dirs from package)
+# Merge previous D:\Program\WeGame into Scoop persist (Scoop may already seed dirs from package)
 $legacy = 'D:\Program\WeGame'
 if (Test-Path -LiteralPath $legacy) {
     foreach ($name in @('downloads', 'games', 'data', 'config', 'client_config')) {
@@ -10,6 +10,3 @@ if (Test-Path -LiteralPath $legacy) {
         & robocopy $src $dst /E /XO /NFL /NDL /NJH /NJS /nc /ns /np | Out-Null
     }
 }
-
-. (Join-Path $PSScriptRoot 'persist.ps1')
-Install-PersistDataLinks -Mappings $persistMappings -Log:$true

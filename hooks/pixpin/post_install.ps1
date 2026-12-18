@@ -1,6 +1,4 @@
-﻿# 便携 Config/Data/History 已由 Scoop persist；右键菜单等仍写 %LOCALAPPDATA%\PixPin
-. (Join-Path $PSScriptRoot 'persist.ps1')
-Install-PersistDataLinks -Mappings $persistMappings -Log:$true
+﻿# 便携 Config/Data/History 已由 Scoop persist；右键菜单等仍写 %LOCALAPPDATA%\PixPin（hook 自动联接）
 
 # 对齐 sdoog：关掉崩溃上报与自动升级（写进 persist Config）
 $configDir = Join-Path $persist_dir 'Config'

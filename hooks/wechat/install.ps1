@@ -2,9 +2,6 @@
 Expand-7zipArchive "$dir\install.7z" "$dir" -Removal
 Remove-NsisExtractCrumbs -Path $dir
 
-. (Join-Path $PSScriptRoot 'persist.ps1')
-Install-PersistDataLinks -Mappings $persistMappings -Log:$true
-
 # FileSavePath / ini = 父目录；微信自行拼 xwechat_files。无硬编码盘符。
 # 优先保留已有合法非 C 路径；否则用 Scoop persist 根目录。
 $filesLeaf = 'xwechat_files'

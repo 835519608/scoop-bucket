@@ -37,6 +37,3 @@ Version=$version
 "@ | Set-Content -Path $configPersist -Encoding UTF8
     }
 }
-
-. (Join-Path $PSScriptRoot 'persist.ps1')
-Install-PersistDataLinks -Mappings $persistMappings -Log:$true

@@ -48,12 +48,15 @@ scoop update *
 
 快捷方式：只保留开始菜单 **Scoop Apps** 入口；安装/升级后会清掉厂商桌面图标与其它开始菜单重复项。
 
+`bin/hook.ps1` 会按 phase 自动：加载 `hooks/<app>/persist.ps1`（`$persistMappings` / `$vendorShortcutExtraNames` / `$stopProcessNames`）→ 安装联接或卸载停进程并拆联接 → 执行可选的专属脚本 → 清厂商图标。无额外逻辑时 manifest 可挂 `hooks/_shared/post_install.ps1`（或 `pre_uninstall` / `uninstall`）。
+
 ## 仓库
 
 ```
 bucket/                 manifest
 bin/                    hook.ps1 · utils.ps1 · mt-clone.ps1
-hooks/<app>/            安装 / 卸载脚本
+hooks/<app>/            persist.ps1 + 仅保留有额外逻辑的 phase 脚本
+hooks/_shared/          无专属逻辑时的 phase 入口
 .github/workflows/      Excavator · Issues
 ```
 

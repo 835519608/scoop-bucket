@@ -1,6 +1,4 @@
-﻿# Douyin PC: unpack app.7z + redirect Electron user-data folders into persist
-. (Join-Path $PSScriptRoot 'persist.ps1')
-Install-PersistDataLinks -Mappings $persistMappings -Log:$true
+﻿# Douyin PC: unpack app.7z（persist / 厂商图标由 bin/hook.ps1 自动处理）
 
 # Outer NSIS crumbs from #/dl.7z land in $dir; app payload is app.7z
 Remove-NsisExtractCrumbs -Path $dir

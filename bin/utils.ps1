@@ -12,7 +12,8 @@
 #
 # Mapping: Label, Source, Target, EnsureTarget（可选）
 # 联接规则统一：源若已是 Junction 则跳过迁移，只重建联接；实目录则先迁入 persist 再联接。
-# 各 app 的映射写在 hooks/<app>/persist.ps1（$persistMappings），install/uninstall 共用。
+# 各 app 写在 hooks/<app>/persist.ps1，由 bin/hook.ps1 按 phase 自动加载：
+#   $persistMappings · $vendorShortcutExtraNames · $stopProcessNames（可选）
 
 #region 路径判定（跳过已有联接，避免把 persist 再拷回 portable）
 
@@ -625,6 +626,10 @@ function Test-AdminElevationOrWarn {
 #region Windows 服务 / 进程
 
 function Stop-ScoopAppProcesses {
+    <#
+    .SYNOPSIS
+      按进程名强制结束（Get-Process -Name，支持通配如 DingTalk*）。
+    #>
     param ([string[]]$ProcessNames = @())
     if (-not $ProcessNames -or $ProcessNames.Count -eq 0) { return }
     Get-Process -Name $ProcessNames -ErrorAction SilentlyContinue |

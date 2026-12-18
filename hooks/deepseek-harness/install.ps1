@@ -15,8 +15,3 @@ $exe = Join-Path $dir 'DeepSeek Harness.exe'
 if (-not (Test-Path -LiteralPath $exe)) {
     throw 'deepseek-harness: DeepSeek Harness.exe missing after app-64.7z extract'
 }
-
-. (Join-Path $PSScriptRoot 'persist.ps1')
-Install-PersistDataLinks -Mappings $persistMappings -Log:$true
-# 厂商桌面/开始菜单图标由 bin/hook.ps1 统一清理（只留 Scoop Apps）
-Clear-CurrentAppVendorShortcuts -ExtraNames @('DeepSeekHarness') -Log

@@ -1,8 +1,4 @@
-﻿# Redirect default C: user-data folders into Scoop persist
-. (Join-Path $PSScriptRoot 'persist.ps1')
-Install-PersistDataLinks -Mappings $persistMappings -Log:$true
-
-# URL Protocol / App Paths for dingtalk://
+﻿# URL Protocol / App Paths for dingtalk://（persist 由 hook.ps1 自动处理）
 # Native registry cmdlets only: no reg.exe dependency (reg.exe is blocked in restricted/sandboxed shells)
 $scope = if ($global) { 'HKLM:' } else { 'HKCU:' }
 $scheme = Join-Path $dir 'DingtalkScheme.exe'
