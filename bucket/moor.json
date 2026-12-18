@@ -1,6 +1,6 @@
 {
     "version": "0.9.6",
-    "description": "本地 MCP 网关：聚合多个 MCP 服务器、按 Profile 过滤工具、审计与托盘常驻。",
+    "description": "本地 MCP 网关（聚合 / 过滤 / 托盘）",
     "homepage": "https://github.com/varandrew/moor",
     "license": "Apache-2.0",
     "architecture": {
@@ -33,7 +33,7 @@
         "file": "uninstall.exe",
         "args": "/S"
     },
-    "notes": "NSIS 使用 /S /NS；安装后清掉桌面/重复开始菜单项，只留 Scoop Apps。数据目录见 %AppData%\\com.snowautumn.moor。",
+    "notes": "%APPDATA%\\com.snowautumn.moor。",
     "post_install": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/_shared/post_install.ps1'",
     "pre_uninstall": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/_shared/pre_uninstall.ps1'",
     "checkver": "github",

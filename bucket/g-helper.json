@@ -1,12 +1,9 @@
 {
     "version": "0.291",
-    "description": "Lightweight control tool for Asus laptops（Scoop 便携；AppData 联接 persist）",
+    "description": "华硕笔记本轻量控制（替代 Armoury Crate）",
     "homepage": "https://g-helper.com",
     "license": "MIT",
-    "notes": [
-        "Asus System Control Interface v3+ 与 .NET Desktop Runtime 8 建议已装。",
-        "%APPDATA%\\GHelper → persist/data（目录联接）。"
-    ],
+    "notes": "%APPDATA%\\GHelper → persist/data。",
     "suggest": {
         ".NET Desktop Runtime 8.0": "versions/windowsdesktop-runtime-8.0"
     },

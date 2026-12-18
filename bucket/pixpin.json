@@ -1,6 +1,6 @@
 {
     "version": "3.7.4.8",
-    "description": "强大且免费的截图、贴图、长截图、OCR 工具",
+    "description": "截图 / 贴图 / OCR",
     "homepage": "https://pixpin.cn/",
     "license": "Unknown",
     "url": "https://down.pixpin.cn/PixPin_win_3.7.4.8.zip",
@@ -18,10 +18,7 @@
             "PixPin"
         ]
     ],
-    "notes": [
-        "便携 zip：Config / Data / History 由 Scoop persist。",
-        "另联接 %LOCALAPPDATA%\\PixPin → persist/LocalAppData（右键菜单等）。"
-    ],
+    "notes": "Config / Data / History → persist；%LOCALAPPDATA%\\PixPin → persist/LocalAppData。",
     "persist": [
         "Config",
         "Data",

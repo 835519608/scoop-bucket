@@ -1,6 +1,6 @@
 {
     "version": "4.0.0.1492",
-    "description": "MetaTrader 4 模板包（GitHub Release 便携 7z；/portable；多账号用 bin/mt-clone.ps1）",
+    "description": "MetaTrader 4 便携模板（多开用 bin/mt-clone.ps1）",
     "homepage": "https://www.metatrader4.com/",
     "license": {
         "identifier": "Proprietary",
@@ -33,8 +33,5 @@
         "templates",
         "tester"
     ],
-    "notes": [
-        "启动：WinShun 输入 mt4，或 Scoop Apps\\MetaTrader 4.lnk（均带 /portable）。勿直接开 terminal.exe。",
-        "多账号：& \"$env:SCOOP\\buckets\\scoop-bucket\\bin\\mt-clone.ps1\" -App metatrader4 -Name <实例名>（-SyncBinaries 同步程序）。"
-    ]
+    "notes": "数据在程序旁（/portable）；多账号用 mt-clone 克隆实例目录。"
 }

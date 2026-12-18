@@ -1,12 +1,9 @@
 {
     "version": "2026.12.16",
-    "description": "轻量高效的启动器（AltRun）",
+    "description": "轻量启动器",
     "homepage": "https://github.com/zhugecaomao/ALTRun",
     "license": "GPL-3.0",
-    "notes": [
-        "配置与索引在程序旁 Data（ALTRun.json、AppIndex.json 等），由 Scoop persist 持久化。",
-        "若从 ourgal_scoop-bucket 迁过来：先退出 AltRun，再把 apps\\altrun\\current\\Data 合并到 persist\\altrun\\Data，然后 scoop uninstall altrun；scoop install scoop-bucket/altrun。"
-    ],
+    "notes": "配置与索引：persist\\Data。",
     "architecture": {
         "64bit": {
             "url": "https://github.com/zhugecaomao/ALTRun/releases/download/2026.12.16/ALTRun_v2026.12.16.zip",

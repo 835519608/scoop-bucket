@@ -1,14 +1,9 @@
 {
     "version": "0.9.1",
-    "description": "现代 Windows 任务管理器（Rust + GPUI Kit）",
+    "description": "现代 Windows 任务管理器",
     "homepage": "https://argustask.com",
     "license": "AGPL-3.0-or-later",
-    "notes": [
-        "便携单文件：Argus.exe。",
-        "%APPDATA%\\dev.argus.taskmanager、%LOCALAPPDATA%\\dev.argus.taskmanager → persist（Junction）。",
-        "便携版无应用内更新，请用 scoop update argus。",
-        "需要特权服务时官方更推荐安装版；便携版在用户可写目录安装特权服务有提权风险，见官方权限文档。"
-    ],
+    "notes": "%APPDATA%\\dev.argus.taskmanager、%LOCALAPPDATA%\\dev.argus.taskmanager → persist。",
     "architecture": {
         "64bit": {
             "url": "https://github.com/Ray-lea/Argus/releases/download/v0.9.1/Argus_0.9.1_x64.exe#/Argus.exe",

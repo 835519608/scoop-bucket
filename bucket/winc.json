@@ -1,13 +1,9 @@
 {
     "version": "0.3.601",
-    "description": "更轻、更快的桌面编辑器（Rust + CPUI）",
+    "description": "轻量桌面编辑器",
     "homepage": "https://winc.si",
     "license": "GPL-3.0-or-later",
-    "notes": [
-        "便携 ZIP：设置与状态在 persist\\data（程序旁 data/）。",
-        "%APPDATA%\\winc → 同一 persist\\data（Junction 兜底；曾用安装版会自动迁入）。",
-        "请用 scoop update winc，不要依赖应用内更新。"
-    ],
+    "notes": "persist\\data；%APPDATA%\\winc → 同一 persist\\data。",
     "architecture": {
         "64bit": {
             "url": "https://github.com/DEEIX-AI/Winc/releases/download/v0.3.601/Winc-0.3.601-windows-x64-portable.zip",

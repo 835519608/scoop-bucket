@@ -1,6 +1,6 @@
 {
     "version": "5.0.0.45707234",
-    "description": "腾讯云代码助手 CodeBuddy IDE 国内版（含 MCP；微信/手机号登录，codebuddy.cn）",
+    "description": "腾讯 CodeBuddy IDE 国内版",
     "homepage": "https://www.codebuddy.cn/ide/",
     "license": {
         "identifier": "Proprietary",
@@ -31,11 +31,7 @@
         ]
     ],
     "persist": "data",
-    "notes": [
-        "国内版 IDE（MCP / Agent 等在此；WorkBuddy 是办公 Agent，能力不同）。登录走 codebuddy.cn（微信/手机号）。",
-        "Scoop portable：主配置在 persist\\data；另联接 %APPDATA%\\CodeBuddy CN、%LOCALAPPDATA%\\CodeBuddy CN、%USERPROFILE%\\.codebuddy。",
-        "勿与国际版 codebuddy.ai 安装包混用。"
-    ],
+    "notes": "persist\\data；%APPDATA%\\CodeBuddy CN、%LOCALAPPDATA%\\CodeBuddy CN、%USERPROFILE%\\.codebuddy → persist。",
     "pre_install": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/codebuddy-cn/pre_install.ps1'",
     "post_install": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/codebuddy-cn/post_install.ps1'",
     "pre_uninstall": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/_shared/pre_uninstall.ps1'",

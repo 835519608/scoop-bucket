@@ -1,6 +1,6 @@
 {
     "version": "9.0.18.261215003.202612300324",
-    "description": "钉钉，让进步发生（Scoop 便携；C 盘用户数据联接到 persist）",
+    "description": "钉钉",
     "homepage": "https://www.dingtalk.com/",
     "license": {
         "identifier": "Proprietary",
@@ -24,11 +24,7 @@
             "钉钉"
         ]
     ],
-    "notes": [
-        "国内版离线包：dtapp-cast 签名 URL（同 sdoog）；Excavator 会刷新签名与版本后缀。",
-        "用户数据联接：%APPDATA%\\DingTalk / dinglive、%LOCALAPPDATA%\\DingTalk_{91,108,133} → persist。",
-        "桌面/重复开始菜单项会清掉，只留 Scoop Apps；pre_install 去掉自带 Updater。"
-    ],
+    "notes": "%APPDATA%\\DingTalk / dinglive、%LOCALAPPDATA%\\DingTalk_{91,108,133} → persist。",
     "checkver": {
         "script": [
             "$key = 'win-downloader'",

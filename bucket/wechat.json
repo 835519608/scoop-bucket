@@ -1,6 +1,6 @@
 {
     "version": "4.2.1.56",
-    "description": "微信 Windows 版（4.x / Weixin；C 盘用户数据联接到 persist）",
+    "description": "微信 Windows 版（4.x / Weixin）",
     "homepage": "https://pc.weixin.qq.com/",
     "license": {
         "identifier": "Proprietary",
@@ -25,12 +25,7 @@
         ]
     ],
     "persist": "xwechat_files",
-    "notes": [
-        "安装包走腾讯 CDN；版本号取自 GitHub 镜像 cscnk52/wechat-windows-versions（同哈希）。",
-        "CDN 文件名按三位版本（如 4.2.1.11 → WeChatWin_4.2.1.exe）。",
-        "%APPDATA%\\Tencent\\xwechat → persist/xwechat；FileSavePath 写父目录，微信自拼 xwechat_files。",
-        "已有合法非 C 盘父目录则保留，否则用 Scoop persist\\wechat。"
-    ],
+    "notes": "%APPDATA%\\Tencent\\xwechat → persist/xwechat；聊天文件目录见微信 FileSavePath（默认可落在 persist\\wechat\\xwechat_files）。",
     "checkver": {
         "github": "https://github.com/cscnk52/wechat-windows-versions"
     },

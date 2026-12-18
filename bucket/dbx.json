@@ -1,6 +1,6 @@
 {
     "version": "0.6.83",
-    "description": "Open-source database management tool",
+    "description": "开源数据库管理工具",
     "homepage": "https://github.com/t8y2/dbx",
     "license": "MIT",
     "architecture": {
@@ -28,7 +28,7 @@
         "file": "uninstall.exe",
         "args": "/S"
     },
-    "notes": "NSIS 使用 /S /NS；安装后清掉桌面/重复开始菜单项，只留 Scoop Apps。%AppData%\\com.dbx.app、%LocalAppData%\\com.dbx.app、%USERPROFILE%\\.dbx 联接到 persist。",
+    "notes": "%APPDATA%\\com.dbx.app、%LOCALAPPDATA%\\com.dbx.app、%USERPROFILE%\\.dbx → persist。",
     "post_install": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/_shared/post_install.ps1'",
     "pre_uninstall": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/_shared/pre_uninstall.ps1'",
     "checkver": "github",

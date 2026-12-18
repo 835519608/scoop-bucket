@@ -1,6 +1,6 @@
 {
     "version": "8.8.1",
-    "description": "抖音电脑版（Scoop 便携；C 盘用户数据联接到 persist）",
+    "description": "抖音电脑版",
     "homepage": "https://www.douyin.com/",
     "license": "Proprietary",
     "url": "https://www.douyin.com/download/pc/obj/douyin-pc-web/douyin-pc-client/7044145585217083655/releases/593955887/8.8.1/win32-ia32/douyin-v8.8.1-win32-ia32-douyin.exe#/dl.7z",
@@ -15,11 +15,7 @@
             "抖音"
         ]
     ],
-    "notes": [
-        "安装包内 app.7z 解压到版本目录；根目录 douyin.exe、版本目录 douyin_guard.exe 由 *.backup 还原。",
-        "仅移除 installer_downloader / app_shell_updater / app-update.yml；保留 tray（关闭窗口后的托盘依赖它）。",
-        "用户数据联接：%APPDATA%\\douyin / douyin_lynx / douyin_widget → persist。"
-    ],
+    "notes": "%APPDATA%\\douyin / douyin_lynx / douyin_widget → persist。",
     "checkver": {
         "url": "https://www.douyin.com/downloadpage/pc",
         "regex": "/douyin-pc-client/(?<id>\\d+)/releases/(?<build>\\d+)/([\\d.]+)/win32-ia32/"

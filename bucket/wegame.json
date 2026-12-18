@@ -1,6 +1,6 @@
 {
     "version": "6.7.5.11133",
-    "description": "WeGame 腾讯游戏平台（Scoop 解包；游戏库 persist；C 盘 AppData 联接）",
+    "description": "WeGame 腾讯游戏平台",
     "homepage": "https://www.wegame.com.cn/",
     "license": {
         "identifier": "Proprietary",
@@ -25,12 +25,7 @@
         "config",
         "client_config"
     ],
-    "notes": [
-        "Scoop persist：downloads / games / data / config / client_config。",
-        "%APPDATA%\\Tencent\\WeGame → persist/AppData。",
-        "客户端会自更新，Scoop 版本号可能落后。",
-        "6.7.x 起安装包命名由 WeGameSetup<ver>_gjwegame_0_0.exe 改为 WeGameSetup<ver>_gj.exe（外层 NSIS 包内含 WeGameSetup.exe，结构与旧包一致）。"
-    ],
+    "notes": "persist：downloads / games / data / config / client_config；%APPDATA%\\Tencent\\WeGame → persist/AppData。",
     "checkver": {
         "url": "https://pc.qq.com/detail/1/detail_23761.html",
         "regex": "最新(?<version>[\\d.]+)官方正式版WeGame"

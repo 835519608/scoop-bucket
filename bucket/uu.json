@@ -1,6 +1,6 @@
 {
     "version": "6.26.0",
-    "description": "网易 UU 加速器（安装需管理员；C 盘用户数据联接到 persist）",
+    "description": "网易 UU 加速器（安装需管理员）",
     "homepage": "https://uu.163.com/",
     "license": {
         "identifier": "Proprietary",
@@ -26,12 +26,7 @@
             "UU加速器"
         ]
     ],
-    "notes": [
-        "静默安装：/silent /install_path /install_createshortcut 0 /install_autorun 0 /no_launch_uu（含 TAP/WFP 驱动，需管理员 PowerShell）。",
-        "安装时不写厂商快捷方式；桌面/重复开始菜单项会清掉，只留 Scoop Apps。",
-        "用户数据联接：%APPDATA%\\Netease\\UU、%LOCALAPPDATA%\\Netease\\UU、%PROGRAMDATA%\\Netease\\UU → persist。",
-        "下载 URL 带签名参数，Excavator 会从 adl 页面刷新；#/UU-x.y.z.exe 避免查询串导致 Scoop 缓存路径非法。"
-    ],
+    "notes": "%APPDATA%\\Netease\\UU、%LOCALAPPDATA%\\Netease\\UU、%PROGRAMDATA%\\Netease\\UU → persist。",
     "checkver": {
         "script": [
             "$html = (Invoke-WebRequest -Uri 'https://adl.netease.com/d/g/uu/c/gw' -UseBasicParsing).Content",

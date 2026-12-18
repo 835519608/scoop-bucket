@@ -1,6 +1,6 @@
 {
     "version": "0.99.0",
-    "description": "Win顺 (WinShun)：文件 / 文件夹 / 内容搜索",
+    "description": "文件 / 文件夹 / 内容搜索",
     "homepage": "https://github.com/LingCore/WinShun",
     "license": "MIT",
     "url": "https://github.com/LingCore/WinShun/releases/download/v0.99.0/WinShun-0.99.0-x64-portable.zip",
@@ -16,10 +16,7 @@
     "persist": "data",
     "post_install": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/_shared/post_install.ps1'",
     "pre_uninstall": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/winshun/pre_uninstall.ps1'",
-    "notes": [
-        "便携包：设置/索引在 persist\\winshun\\data。",
-        "全盘索引服务不随 Scoop 安装；需要时在 设置 > 搜索范围 > 磁盘 > 索引方式 开启。"
-    ],
+    "notes": "persist\\data（设置与索引）。",
     "checkver": {
         "github": "https://github.com/LingCore/WinShun"
     },

@@ -1,6 +1,6 @@
 {
     "version": "5.13.2.46730741",
-    "description": "腾讯 WorkBuddy 国内版（微信/手机号登录，workbuddy.cn）",
+    "description": "腾讯 WorkBuddy 国内版",
     "homepage": "https://www.workbuddy.cn",
     "license": {
         "identifier": "Proprietary",
@@ -33,13 +33,7 @@
             "WorkBuddy.exe"
         ]
     ],
-    "notes": [
-        "国内版办公 Agent：登录走 workbuddy.cn（微信/手机号）。IDE / MCP 请装 scoop-bucket/codebuddy-cn。",
-        "5.12+ versioned 布局：快捷方式/shim 走 current\\WorkBuddy-Launch.vbs（静默解析 Junction 后再启动 stub）；勿直接点 current\\WorkBuddy.exe。",
-        "post_install 写 activation.record 并注册 WorkBuddyUpdateService（需管理员）。用户数据在 D: persist；ProgramData\\WorkBuddy\\logs 仅服务日志。",
-        "不要与 Scoop extras 的国际版 workbuddy（workbuddy.ai / WorkBuddyAI）同机抢同一安装目录；安装前请先：scoop uninstall workbuddy",
-        "用户数据联接：%USERPROFILE%\\.workbuddy、%APPDATA%\\WorkBuddy → persist（对齐 sdoog）。国际版 .workbuddy-ai 不迁移。"
-    ],
+    "notes": "%USERPROFILE%\\.workbuddy、%APPDATA%\\WorkBuddy → persist；服务日志在 ProgramData\\WorkBuddy\\logs。",
     "post_install": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/workbuddy-cn/post_install.ps1'",
     "pre_uninstall": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/workbuddy-cn/pre_uninstall.ps1'",
     "uninstaller": {
