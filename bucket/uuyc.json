@@ -43,7 +43,7 @@
         }
     },
     "notes": [
-        "NSIS 静默：/S /NS /D=；网易安装器常忽略 /NS，post_install 会清掉非 Scoop Apps 的厂商快捷方式。",
+        "NSIS 静默：/S /NS /D=；网易安装器常忽略 /NS，安装后清掉桌面/重复开始菜单项，只留 Scoop Apps。",
         "GameViewerService 在 post_install 改绑到 apps\\uuyc\\current\\...（Junction，升级不拆服务名）。",
         "运行时：%LOCALAPPDATA%\\GameViewer → persist/AppData；%PROGRAMDATA%\\Netease\\GameViewer → persist/ProgramData（目录联接）。",
         "安装与卸载清理需管理员 PowerShell。"

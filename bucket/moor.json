@@ -33,7 +33,7 @@
         "file": "uninstall.exe",
         "args": "/S"
     },
-    "notes": "NSIS 使用 /S /NS 静默安装且不创建开始菜单/桌面快捷方式，由 Scoop shortcuts 写入 Scoop Apps。数据目录见 %AppData%\\com.snowautumn.moor。",
+    "notes": "NSIS 使用 /S /NS；安装后清掉桌面/重复开始菜单项，只留 Scoop Apps。数据目录见 %AppData%\\com.snowautumn.moor。",
     "post_install": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/moor/post_install.ps1'",
     "pre_uninstall": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/moor/pre_uninstall.ps1'",
     "checkver": "github",

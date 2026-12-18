@@ -46,6 +46,8 @@ scoop update *
 
 用户数据在 Scoop `persist`（AppData / LocalAppData / 用户目录经 Junction 联到 persist，避免占 C 盘系统盘空间——前提是 Scoop 根目录不在 C:）。
 
+快捷方式：只保留开始菜单 **Scoop Apps** 入口；安装/升级后会清掉厂商桌面图标与其它开始菜单重复项。
+
 ## 仓库
 
 ```

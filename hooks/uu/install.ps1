@@ -26,4 +26,5 @@ Start-Process -FilePath $installer.FullName -ArgumentList @(
 Get-ChildItem "$dir\UU-*.exe" -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
 
 Remove-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'NeteaseGacc' -Force -ErrorAction SilentlyContinue
-Remove-VendorShortcuts -Names @('UU加速器', '网易UU', 'UU') -TargetPathContains @('\apps\uu\') -Log
+# 厂商桌面/开始菜单图标由 bin/hook.ps1 统一清理（只留 Scoop Apps）；别名一并清掉
+Clear-CurrentAppVendorShortcuts -ExtraNames @('网易UU', 'UU') -Log

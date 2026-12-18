@@ -3,7 +3,8 @@
 # 对外 API:
 #   Install-PersistDataLinks / Uninstall-PersistDataLinks / Ensure-FolderExists
 #   Test-RealPath / Test-RealDirectory / Initialize-VscodePortableData
-#   Remove-NsisExtractCrumbs / Remove-VendorShortcuts / Set-ShortcutAppUserModelId
+#   Remove-NsisExtractCrumbs / Remove-VendorShortcuts / Remove-DesktopShortcuts
+#   Clear-CurrentAppVendorShortcuts / Set-ShortcutAppUserModelId
 #   Install-MetaTraderPortable / Install-MetaTraderLaunchers
 #   Test-AdminElevation / Assert-AdminElevation / Test-AdminElevationOrWarn
 #   Stop-ScoopAppProcesses / Stop-ScoopService / Start-ScoopService
@@ -146,17 +147,21 @@ function Remove-VendorShortcuts {
     param (
         [string[]]$Names = @(),
         [string[]]$TargetPathContains = @(),
+        [string[]]$Roots = @(),
         [switch]$Log
     )
 
     if (($Names.Count -eq 0) -and ($TargetPathContains.Count -eq 0)) { return }
 
-    $roots = @(
-        [Environment]::GetFolderPath('Desktop')
-        (Join-Path $env:PUBLIC 'Desktop')
-        (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs')
-        (Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs')
-    ) | Where-Object { $_ -and (Test-Path -LiteralPath $_) }
+    if (-not $Roots -or $Roots.Count -eq 0) {
+        $Roots = @(
+            [Environment]::GetFolderPath('Desktop')
+            (Join-Path $env:PUBLIC 'Desktop')
+            (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs')
+            (Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs')
+        )
+    }
+    $Roots = @($Roots | Where-Object { $_ -and (Test-Path -LiteralPath $_) })
 
     $shell = $null
     if ($TargetPathContains.Count -gt 0) {
@@ -169,9 +174,14 @@ function Remove-VendorShortcuts {
         }
     ) | Where-Object { $_ }
 
-    foreach ($root in $roots) {
+    foreach ($root in $Roots) {
         Get-ChildItem -LiteralPath $root -Filter '*.lnk' -Recurse -ErrorAction SilentlyContinue |
-            Where-Object { $_.FullName -notmatch '[\\/]Scoop Apps[\\/]' } |
+            Where-Object {
+                # 保留 Scoop Apps 启动入口；也不动 Startup（开机启动 ≠ 重复图标）
+                $_.FullName -notmatch '[\\/]Scoop Apps[\\/]' -and
+                $_.FullName -notmatch '[\\/]Startup[\\/]' -and
+                $_.DirectoryName -notmatch '[\\/]Startup$'
+            } |
             ForEach-Object {
                 $lnk = $_
                 $base = [System.IO.Path]::GetFileNameWithoutExtension($lnk.Name)
@@ -185,7 +195,7 @@ function Remove-VendorShortcuts {
                     try {
                         $target = [string]$shell.CreateShortcut($lnk.FullName).TargetPath
                         foreach ($frag in $TargetPathContains) {
-                            if ($target -and $target.IndexOf($frag, [StringComparison]::OrdinalIgnoreCase) -ge 0) {
+                            if ($target -and $frag -and $target.IndexOf($frag, [StringComparison]::OrdinalIgnoreCase) -ge 0) {
                                 $hit = $true
                                 break
                             }
@@ -197,6 +207,69 @@ function Remove-VendorShortcuts {
                 if ($Log) { info "[shortcut] remove $($lnk.FullName)" }
                 Remove-Item -LiteralPath $lnk.FullName -Force -ErrorAction SilentlyContinue
             }
+    }
+}
+
+function Remove-DesktopShortcuts {
+    <#
+    .SYNOPSIS
+      仅清理用户桌面与公共桌面的 .lnk（按名称）。不影响开始菜单。
+    #>
+    param (
+        [string[]]$Names = @(),
+        [switch]$Log
+    )
+
+    if ($Names.Count -eq 0) { return }
+
+    $roots = @(
+        [Environment]::GetFolderPath('Desktop')
+        (Join-Path $env:PUBLIC 'Desktop')
+    )
+    Remove-VendorShortcuts -Names $Names -Roots $roots -Log:$Log
+}
+
+function Clear-CurrentAppVendorShortcuts {
+    <#
+    .SYNOPSIS
+      当前 Scoop 应用：去掉桌面/开始菜单里的厂商快捷方式，只留 Scoop Apps。
+      - 凡 Target 指向 \apps\<app>\（或 $dir）的 .lnk 一律删
+      - 桌面再按 manifest shortcuts 显示名删一层（安装器常写坏 Target）
+    #>
+    param (
+        [string[]]$ExtraNames = @(),
+        [switch]$Log
+    )
+
+    if (-not $app) { return }
+
+    $frags = [System.Collections.Generic.List[string]]::new()
+    [void]$frags.Add("\apps\$app\")
+    if ($dir) { [void]$frags.Add([string]$dir) }
+
+    Remove-VendorShortcuts -TargetPathContains @($frags | Select-Object -Unique) -Log:$Log
+
+    $labels = [System.Collections.Generic.List[string]]::new()
+    foreach ($n in $ExtraNames) {
+        if ($n) { [void]$labels.Add([string]$n) }
+    }
+
+    $m = $manifest
+    if (-not $m -and (Get-Variable -Name manifest -Scope Global -ErrorAction SilentlyContinue)) {
+        $m = $global:manifest
+    }
+    if ($m -and $m.shortcuts) {
+        foreach ($s in @($m.shortcuts)) {
+            if ($null -eq $s) { continue }
+            if ($s -is [System.Collections.IList] -and $s.Count -ge 2 -and $s[1]) {
+                [void]$labels.Add([string]$s[1])
+            }
+        }
+    }
+
+    $unique = @($labels | Where-Object { $_ } | Select-Object -Unique)
+    if ($unique.Count -gt 0) {
+        Remove-DesktopShortcuts -Names $unique -Log:$Log
     }
 }
 

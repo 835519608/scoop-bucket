@@ -24,3 +24,9 @@ if (-not (Test-Path -LiteralPath $hookPath)) {
     return
 }
 . $hookPath
+
+# 安装/卸载后统一清厂商桌面与非 Scoop Apps 开始菜单图标，只留 Scoop Apps。
+$hookLeaf = [System.IO.Path]::GetFileNameWithoutExtension(($HookRelPath -replace '/', '\'))
+if ($hookLeaf -in @('install', 'post_install', 'install_launcher', 'uninstall', 'pre_uninstall', 'post_uninstall')) {
+    Clear-CurrentAppVendorShortcuts -Log
+}

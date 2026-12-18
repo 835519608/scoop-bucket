@@ -18,5 +18,5 @@ if (-not (Test-Path -LiteralPath $exe)) {
 
 . (Join-Path $PSScriptRoot 'persist.ps1')
 Install-PersistDataLinks -Mappings $persistMappings -Log:$true
-
-Remove-VendorShortcuts -Names @('DeepSeek Harness', 'DeepSeekHarness') -TargetPathContains @('\apps\deepseek-harness\') -Log
+# 厂商桌面/开始菜单图标由 bin/hook.ps1 统一清理（只留 Scoop Apps）
+Clear-CurrentAppVendorShortcuts -ExtraNames @('DeepSeekHarness') -Log
