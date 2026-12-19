@@ -20,6 +20,7 @@ scoop update *
 | arke | Windows 文件管理器 |
 | winc | 轻量桌面编辑器 |
 | pixpin | 截图 / 贴图 / OCR |
+| mpv | 跨平台媒体播放器 |
 | dbx | 数据库管理 |
 | moor | 本地 MCP 网关 |
 | symm | 软链接管理（CLI + GUI） |

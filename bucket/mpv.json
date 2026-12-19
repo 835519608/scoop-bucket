@@ -1,0 +1,48 @@
+{
+    "version": "0.42.0",
+    "description": "跨平台媒体播放器",
+    "homepage": "https://mpv.io",
+    "license": "LGPL-2.1-or-later,GPL-2.0-or-later",
+    "notes": "配置在 persist\\portable_config（便携目录；含 mpv.conf / input.conf 等）。",
+    "suggest": {
+        "yt-dlp": "main/yt-dlp"
+    },
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/mpv-player/mpv/releases/download/v0.42.0/mpv-v0.42.0-x86_64-w64-mingw32-full.zip",
+            "hash": "c7d4ff6a67dd33659f71d81efa56335fea2213c7522fd67235f3abf0d9ea1dbd"
+        },
+        "arm64": {
+            "url": "https://github.com/mpv-player/mpv/releases/download/v0.42.0/mpv-v0.42.0-aarch64-w64-mingw32-full.zip",
+            "hash": "6ea73a506a9c4372b253494c84b1a58d7b2cd09bcd290e4521cddee1f74401c6"
+        }
+    },
+    "bin": "mpv.exe",
+    "shortcuts": [
+        [
+            "mpv.exe",
+            "mpv"
+        ]
+    ],
+    "persist": "portable_config",
+    "post_install": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/_shared/post_install.ps1'",
+    "checkver": {
+        "github": "https://github.com/mpv-player/mpv"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/mpv-player/mpv/releases/download/v$version/mpv-v$version-x86_64-w64-mingw32-full.zip",
+                "hash": {
+                    "mode": "download"
+                }
+            },
+            "arm64": {
+                "url": "https://github.com/mpv-player/mpv/releases/download/v$version/mpv-v$version-aarch64-w64-mingw32-full.zip",
+                "hash": {
+                    "mode": "download"
+                }
+            }
+        }
+    }
+}
