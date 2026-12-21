@@ -25,8 +25,7 @@
             "HBuilderX"
         ]
     ],
-    "persist": "plugins",
-    "notes": "%APPDATA%\\HBuilder X、%LOCALAPPDATA%\\HBuilder X → persist；插件目录 plugins 亦 persist。",
+    "notes": "%APPDATA%\\HBuilder X、%LOCALAPPDATA%\\HBuilder X → persist。plugins 不 persist（对齐 sdoog，避免升级后插件版本错乱）；缺 peer 插件时用应用内「修复」。",
     "post_install": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/hbuilderx/post_install.ps1'",
     "pre_uninstall": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/_shared/pre_uninstall.ps1'",
     "checkver": {
