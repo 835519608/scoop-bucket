@@ -42,5 +42,5 @@
             "mode": "download"
         }
     },
-    "notes": "%LOCALAPPDATA%\\GameViewer → persist/AppData；%PROGRAMDATA%\\Netease\\GameViewer → persist/ProgramData。"
+    "notes": "%LOCALAPPDATA%\\GameViewer → persist/AppData；%PROGRAMDATA%\\Netease\\GameViewer → persist/ProgramData。自启跟应用内开关；更新只把 Run/服务指回 current，卸载才清理。"
 }

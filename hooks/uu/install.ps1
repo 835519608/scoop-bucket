@@ -8,7 +8,7 @@ if (-not $installer) {
 }
 if (-not $installer) { throw 'uu: installer not found in $dir' }
 
-# DuiLib 静默参数：install_createshortcut/install_autorun 取 0，尽量不让安装器建图标
+# DuiLib 静默：不默认建快捷方式 / 不开自启（之后跟应用内开关）
 Start-Process -FilePath $installer.FullName -ArgumentList @(
     '/silent'
     "/install_path `"$dir`""
@@ -19,7 +19,4 @@ Start-Process -FilePath $installer.FullName -ArgumentList @(
     '/no_launch_uu'
 ) -Wait
 
-# Drop leftover setup payload if installer left a copy beside the app tree
 Get-ChildItem "$dir\UU-*.exe" -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
-
-Remove-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'NeteaseGacc' -Force -ErrorAction SilentlyContinue

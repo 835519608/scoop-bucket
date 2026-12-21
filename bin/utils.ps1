@@ -9,6 +9,7 @@
 #   Test-AdminElevation / Assert-AdminElevation / Test-AdminElevationOrWarn
 #   Stop-ScoopAppProcesses / Stop-ScoopService / Start-ScoopService
 #   Remove-ScoopService / Set-ScoopServiceBinPath
+#   Clear-ScoopAppCompatRunAsAdmin / Repair-ScoopHkcuRunPath / Repair-ScoopScheduledTaskAction
 #
 # Mapping: Label, Source, Target, EnsureTarget（可选）
 # 联接规则统一：源若已是 Junction 则跳过迁移，只重建联接；实目录则先迁入 persist 再联接。
@@ -623,7 +624,7 @@ function Test-AdminElevationOrWarn {
 
 #endregion
 
-#region Windows 服务 / 进程
+#region Windows 服务 / 进程 / 自启
 
 function Stop-ScoopAppProcesses {
     <#
@@ -782,6 +783,101 @@ function Set-ScoopServiceBinPath {
 
     if ($Log) { info "[service] $ServiceName BinPath set: $binPath" }
     return $true
+}
+
+# 自启：update 只修路径到 current；卸载用原生 Remove-ItemProperty / Unregister-ScheduledTask。
+
+function Clear-ScoopAppCompatRunAsAdmin {
+    <#
+    .SYNOPSIS
+      清除 $AppDir 下 exe 的 HKCU AppCompat RUNASADMIN（否则 Limited 计划任务会 740）。
+    #>
+    param (
+        [Parameter(Mandatory = $true)][string]$AppDir,
+        [switch]$Log
+    )
+    if (-not $AppDir) { return 0 }
+    $root = $AppDir.TrimEnd('\', '/')
+    $key = 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers'
+    if (-not (Test-Path -LiteralPath $key)) { return 0 }
+    $removed = 0
+    foreach ($p in (Get-ItemProperty -LiteralPath $key -ErrorAction SilentlyContinue).PSObject.Properties) {
+        $name = [string]$p.Name
+        if ($name -match '^PS') { continue }
+        if (-not $name.StartsWith($root, [StringComparison]::OrdinalIgnoreCase)) { continue }
+        if ([string]$p.Value -notmatch '(?i)RUNASADMIN') { continue }
+        Remove-ItemProperty -LiteralPath $key -Name $name -Force -ErrorAction SilentlyContinue
+        $removed++
+        if ($Log) { info "[compat] cleared RUNASADMIN: $name" }
+    }
+    return $removed
+}
+
+function Repair-ScoopHkcuRunPath {
+    <#
+    .SYNOPSIS
+      Run 已存在或 ForceWhenTrue 时，把命令改写到 $ExecutablePath（不替用户强开自启）。
+    #>
+    param (
+        [Parameter(Mandatory = $true)][string]$ValueName,
+        [Parameter(Mandatory = $true)][string]$ExecutablePath,
+        [string]$Arguments = '',
+        [switch]$ForceWhenTrue,
+        [switch]$Log
+    )
+    $runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+    if (-not (Test-Path -LiteralPath $ExecutablePath)) {
+        if ($Log) { Write-Warning "[run] exe missing: $ExecutablePath" }
+        return $false
+    }
+    $existing = $null
+    try { $existing = (Get-ItemProperty -LiteralPath $runKey -Name $ValueName -EA Stop).$ValueName } catch {}
+    if (-not $existing -and -not $ForceWhenTrue) {
+        if ($Log) { info "[run] $ValueName absent, skip" }
+        return $false
+    }
+    $cmd = if ($Arguments) { "`"$ExecutablePath`" $Arguments" } else { "`"$ExecutablePath`"" }
+    if ($existing -and ([string]$existing -eq $cmd)) { return $true }
+    if (-not (Test-Path -LiteralPath $runKey)) { New-Item -Path $runKey -Force | Out-Null }
+    New-ItemProperty -LiteralPath $runKey -Name $ValueName -Value $cmd -PropertyType String -Force | Out-Null
+    if ($Log) { info "[run] $ValueName -> $cmd" }
+    return $true
+}
+
+function Repair-ScoopScheduledTaskAction {
+    <#
+    .SYNOPSIS
+      计划任务存在时，把首个 Exec 的 Execute 改到 $ExecutablePath。
+    #>
+    param (
+        [Parameter(Mandatory = $true)][string]$TaskName,
+        [Parameter(Mandatory = $true)][string]$ExecutablePath,
+        [string]$Arguments,
+        [switch]$Log
+    )
+    if (-not (Test-Path -LiteralPath $ExecutablePath)) {
+        if ($Log) { Write-Warning "[task] exe missing: $ExecutablePath" }
+        return $false
+    }
+    $task = Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue
+    if (-not $task) { return $false }
+    $a = @($task.Actions | Where-Object { $_.Execute }) | Select-Object -First 1
+    if (-not $a) { return $false }
+    $arg = if ($PSBoundParameters.ContainsKey('Arguments')) { $Arguments } else { [string]$a.Arguments }
+    if (([string]$a.Execute -eq $ExecutablePath) -and ([string]$a.Arguments -eq [string]$arg)) { return $true }
+    try {
+        $action = if ($arg) {
+            New-ScheduledTaskAction -Execute $ExecutablePath -Argument $arg
+        } else {
+            New-ScheduledTaskAction -Execute $ExecutablePath
+        }
+        Set-ScheduledTask -TaskName $TaskName -Action $action -ErrorAction Stop | Out-Null
+        if ($Log) { info "[task] $TaskName -> $ExecutablePath" }
+        return $true
+    } catch {
+        Write-Warning "[task] $TaskName repair failed: $($_.Exception.Message)"
+        return $false
+    }
 }
 
 #endregion

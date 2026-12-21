@@ -26,7 +26,7 @@
             "UU加速器"
         ]
     ],
-    "notes": "%APPDATA%\\Netease\\UU、%LOCALAPPDATA%\\Netease\\UU、%PROGRAMDATA%\\Netease\\UU → persist。",
+    "notes": "%APPDATA%\\Netease\\UU、%LOCALAPPDATA%\\Netease\\UU、%PROGRAMDATA%\\Netease\\UU → persist。自启跟应用内开关；卸载才清 Run。",
     "checkver": {
         "script": [
             "$html = (Invoke-WebRequest -Uri 'https://adl.netease.com/d/g/uu/c/gw' -UseBasicParsing).Content",

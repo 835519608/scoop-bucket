@@ -3,4 +3,3 @@ $installer = Get-ChildItem "$dir\*.exe" | Select-Object -First 1
 # NSIS：/NS 尽量不写桌面/开始菜单快捷方式
 Start-Process -FilePath $installer.FullName -ArgumentList "/S /NS /D=$dir" -Wait
 Remove-Item 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\GameViewer' -Force -Recurse -ErrorAction SilentlyContinue | Out-Null
-Remove-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'GameViewer' -ErrorAction SilentlyContinue

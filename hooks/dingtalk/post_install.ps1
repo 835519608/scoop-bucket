@@ -35,5 +35,7 @@ Set-RegDefault $appPaths $launcher
 Set-RegString $appPaths 'path' $dir
 
 $package = Initialize-RegKey 'HKCU:\SOFTWARE\DingTalk\Package'
-New-ItemProperty -LiteralPath $package -Name 'auto_start' -Value 0 -PropertyType DWord -Force | Out-Null
+if ($null -eq (Get-ItemProperty -LiteralPath $package -Name 'auto_start' -ErrorAction SilentlyContinue).auto_start) {
+    New-ItemProperty -LiteralPath $package -Name 'auto_start' -Value 0 -PropertyType DWord -Force | Out-Null
+}
 Set-RegString 'HKCU:\SOFTWARE\DingTalk\Scheme' 'DingTalk' $scheme

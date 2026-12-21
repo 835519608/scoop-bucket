@@ -24,7 +24,7 @@
             "钉钉"
         ]
     ],
-    "notes": "%APPDATA%\\DingTalk / dinglive、%LOCALAPPDATA%\\DingTalk_{91,108,133} → persist。",
+    "notes": "%APPDATA%\\DingTalk / dinglive、%LOCALAPPDATA%\\DingTalk_{91,108,133} → persist。自启跟应用内开关（仅首次缺省 auto_start=0）。",
     "checkver": {
         "script": [
             "$key = 'win-downloader'",
