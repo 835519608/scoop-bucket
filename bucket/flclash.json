@@ -1,0 +1,48 @@
+{
+    "version": "0.9.7",
+    "description": "基于 ClashMeta 的跨平台代理客户端",
+    "homepage": "https://github.com/chen08209/FlClash",
+    "license": "GPL-3.0-only",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/chen08209/FlClash/releases/download/v0.9.7/FlClash-0.9.7-windows-amd64-portable.zip",
+            "hash": "701ecf2e6e26b3eb703f1adc32283a72319a1f7b1a24f49857794c94a667edad"
+        },
+        "arm64": {
+            "url": "https://github.com/chen08209/FlClash/releases/download/v0.9.7/FlClash-0.9.7-windows-arm64-portable.zip",
+            "hash": "893e1340450c64c6a9a09e25817e1fd4dbf1f2ac9d8b57559913abea644f261d"
+        }
+    },
+    "bin": [
+        [
+            "FlClash.exe",
+            "flclash"
+        ]
+    ],
+    "shortcuts": [
+        [
+            "FlClash.exe",
+            "FlClash"
+        ]
+    ],
+    "notes": "%APPDATA%\\com.follow\\clash、%LOCALAPPDATA%\\com.follow\\clash → persist（官方 extras 不 persist，会占 C:）。",
+    "post_install": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/_shared/post_install.ps1'",
+    "pre_uninstall": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/_shared/pre_uninstall.ps1'",
+    "uninstaller": {
+        "script": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/flclash/uninstall.ps1'"
+    },
+    "checkver": "github",
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/chen08209/FlClash/releases/download/v$version/FlClash-$version-windows-amd64-portable.zip"
+            },
+            "arm64": {
+                "url": "https://github.com/chen08209/FlClash/releases/download/v$version/FlClash-$version-windows-arm64-portable.zip"
+            }
+        },
+        "hash": {
+            "url": "$baseurl/FlClash-$version-SHA256SUMS"
+        }
+    }
+}
