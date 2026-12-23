@@ -1,0 +1,61 @@
+{
+    "version": "1.27.0",
+    "description": "键鼠共享（MSI + 系统服务，支持锁屏/UAC）",
+    "homepage": "https://deskflow.org",
+    "license": "GPL-2.0",
+    "notes": "需管理员。官方 MSI 注册 Deskflow 系统服务（锁屏输入）；配置在 %APPDATA%\\Deskflow 与 %PROGRAMDATA%\\Deskflow → persist。勿在安装目录放 settings\\（会强制 portable、关掉 elevate）。",
+    "suggest": {
+        "vcredist": "extras/vcredist2022"
+    },
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/deskflow/deskflow/releases/download/v1.27.0/deskflow-1.27.0-win-x64.msi#/setup.msi",
+            "hash": "0ca5668c4731f5477d0b189bdb11196a2ca51281985d9d8c0757bf7f3b782d64"
+        },
+        "arm64": {
+            "url": "https://github.com/deskflow/deskflow/releases/download/v1.27.0/deskflow-1.27.0-win-arm64.msi#/setup.msi",
+            "hash": "7a8632193d8fb4814bd93526995b209afbbb9f293468cfc50ca1bddaa3cb752b"
+        }
+    },
+    "pre_install": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/deskflow/pre_install.ps1'",
+    "installer": {
+        "script": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/deskflow/install.ps1'"
+    },
+    "post_install": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/deskflow/post_install.ps1'",
+    "pre_uninstall": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/deskflow/pre_uninstall.ps1'",
+    "uninstaller": {
+        "script": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/deskflow/uninstall.ps1'"
+    },
+    "bin": [
+        [
+            "deskflow.exe",
+            "deskflow"
+        ],
+        [
+            "deskflow-core.exe",
+            "deskflow-core"
+        ]
+    ],
+    "shortcuts": [
+        [
+            "deskflow.exe",
+            "Deskflow"
+        ]
+    ],
+    "checkver": {
+        "github": "https://github.com/deskflow/deskflow"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/deskflow/deskflow/releases/download/v$version/deskflow-$version-win-x64.msi#/setup.msi"
+            },
+            "arm64": {
+                "url": "https://github.com/deskflow/deskflow/releases/download/v$version/deskflow-$version-win-arm64.msi#/setup.msi"
+            }
+        },
+        "hash": {
+            "url": "$baseurl/sums.txt"
+        }
+    }
+}

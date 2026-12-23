@@ -30,6 +30,7 @@ scoop update *
 | motty | SSH 工作台 |
 | winshun | 文件 / 内容搜索 |
 | g-helper | 华硕笔记本轻量控制 |
+| deskflow | 键鼠共享（MSI 服务，锁屏可用） |
 | cursor | Grok Build 桌面端（原 Cursor） |
 | codebuddy-cn | CodeBuddy IDE 国内版 |
 | workbuddy-cn | WorkBuddy 国内版 |
