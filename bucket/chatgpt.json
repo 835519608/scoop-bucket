@@ -1,0 +1,50 @@
+{
+    "version": "26.1215.2850.0",
+    "description": "OpenAI ChatGPT 桌面端",
+    "homepage": "https://chatgpt.com/",
+    "license": {
+        "identifier": "Proprietary",
+        "url": "https://openai.com/policies/terms-of-use/"
+    },
+    "suggest": {
+        "vcredist": "extras/vcredist2022"
+    },
+    "architecture": {
+        "64bit": {
+            "url": "https://persistent.oaistatic.com/codex-app-prod/releases/26.1215.2850.0/ChatGPT-x64.msix#/dl.zip",
+            "hash": "c784cd8f3c195f21e593a54f6b918727a4b257af7b148655e08d5ada595d0bf4"
+        },
+        "arm64": {
+            "url": "https://persistent.oaistatic.com/codex-app-prod/releases/26.1215.2850.0/ChatGPT-arm64.msix#/dl.zip",
+            "hash": "0b848043e46a3eb009cb0b6f9529f3f542b3f7f1019c259edf95ad64ea07ae8a"
+        }
+    },
+    "extract_dir": "app",
+    "shortcuts": [
+        [
+            "ChatGPT.exe",
+            "ChatGPT"
+        ]
+    ],
+    "env_set": {
+        "CODEX_CLI_PATH": "$dir\\resources\\codex.exe",
+        "CODEX_SPARKLE_ENABLED": "false"
+    },
+    "notes": "%USERPROFILE%\\.codex（对话 / 凭据 / 配置）、%LOCALAPPDATA%\\OpenAI\\Codex（运行时 bin / runtimes）→ persist；MSIX 内 OPC 百分号编码文件名由 post_install 解码，内置更新已禁用（由 Scoop 管理）。",
+    "post_install": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/chatgpt/post_install.ps1'",
+    "pre_uninstall": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/_shared/pre_uninstall.ps1'",
+    "checkver": {
+        "script": "(Invoke-WebRequest 'https://persistent.oaistatic.com/codex-app-prod/ChatGPT-x64.msix' -Method Head -UseBasicParsing).Headers['x-ms-meta-package_version']",
+        "regex": "([\\d.]+)"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://persistent.oaistatic.com/codex-app-prod/releases/$version/ChatGPT-x64.msix#/dl.zip"
+            },
+            "arm64": {
+                "url": "https://persistent.oaistatic.com/codex-app-prod/releases/$version/ChatGPT-arm64.msix#/dl.zip"
+            }
+        }
+    }
+}

@@ -35,6 +35,7 @@ scoop update *
 | codebuddy-cn | CodeBuddy IDE 国内版 |
 | workbuddy-cn | WorkBuddy 国内版 |
 | deepseek-harness | DeepSeek Harness 桌面端 |
+| chatgpt | OpenAI ChatGPT 桌面端（MSIX） |
 | dingtalk | 钉钉 |
 | wechat | 微信 4.x |
 | douyin | 抖音电脑版 |
