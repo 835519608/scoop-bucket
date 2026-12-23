@@ -3,4 +3,5 @@
 $persistMappings = @(
     @{ Label = 'profile'; Source = 'UserProfile/.workbuddy'; Target = '$persist_dir/.workbuddy'; EnsureTarget = $true }
     @{ Label = 'roaming'; Source = 'AppData/WorkBuddy'; Target = '$persist_dir/AppData'; EnsureTarget = $true }
+    @{ Label = 'programdata'; Source = 'ProgramData/WorkBuddy'; Target = '$persist_dir/ProgramData'; EnsureTarget = $true }
 )

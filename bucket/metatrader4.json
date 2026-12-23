@@ -33,5 +33,5 @@
         "templates",
         "tester"
     ],
-    "notes": "数据在程序旁（/portable）；多账号用 mt-clone 克隆实例目录。"
+    "notes": "数据在程序旁（/portable）；多账号用 mt-clone。%PROGRAMDATA%\\MetaQuotes 由 metatrader5 包联到 persist\\metatrader-shared（两应用共用）。"
 }

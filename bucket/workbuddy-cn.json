@@ -33,7 +33,7 @@
             "WorkBuddy.exe"
         ]
     ],
-    "notes": "%USERPROFILE%\\.workbuddy、%APPDATA%\\WorkBuddy → persist；服务日志在 ProgramData\\WorkBuddy\\logs。",
+    "notes": "%USERPROFILE%\\.workbuddy、%APPDATA%\\WorkBuddy、%PROGRAMDATA%\\WorkBuddy → persist。",
     "post_install": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/workbuddy-cn/post_install.ps1'",
     "pre_uninstall": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/workbuddy-cn/pre_uninstall.ps1'",
     "uninstaller": {

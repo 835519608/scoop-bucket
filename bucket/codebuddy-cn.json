@@ -31,7 +31,7 @@
         ]
     ],
     "persist": "data",
-    "notes": "persist\\data；%APPDATA%\\CodeBuddy CN、%LOCALAPPDATA%\\CodeBuddy CN、%USERPROFILE%\\.codebuddy → persist。",
+    "notes": "persist\\data；%APPDATA%\\CodeBuddy CN、%LOCALAPPDATA%\\CodeBuddy CN / CodeBuddyExtension、%USERPROFILE%\\.codebuddy → persist。",
     "pre_install": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/codebuddy-cn/pre_install.ps1'",
     "post_install": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/codebuddy-cn/post_install.ps1'",
     "pre_uninstall": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/_shared/pre_uninstall.ps1'",
