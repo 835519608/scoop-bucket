@@ -1,4 +1,4 @@
-if (-not (Test-AdminElevationOrWarn 'deskflow 卸载 MSI 需要管理员权限，已跳过 msiexec /x。')) { return }
+﻿if (-not (Test-AdminElevationOrWarn 'deskflow 卸载 MSI 需要管理员权限，已跳过 msiexec /x。')) { return }
 
 # x64 / arm64 ProductCode（ExeAtlas / MSI Property）
 $codes = @(

@@ -9,11 +9,11 @@
     },
     "architecture": {
         "64bit": {
-            "url": "https://github.com/deskflow/deskflow/releases/download/v1.27.0/deskflow-1.27.0-win-x64.msi#/setup.msi",
+            "url": "https://github.com/deskflow/deskflow/releases/download/v1.27.0/deskflow-1.27.0-win-x64.msi#/setup.msi_",
             "hash": "0ca5668c4731f5477d0b189bdb11196a2ca51281985d9d8c0757bf7f3b782d64"
         },
         "arm64": {
-            "url": "https://github.com/deskflow/deskflow/releases/download/v1.27.0/deskflow-1.27.0-win-arm64.msi#/setup.msi",
+            "url": "https://github.com/deskflow/deskflow/releases/download/v1.27.0/deskflow-1.27.0-win-arm64.msi#/setup.msi_",
             "hash": "7a8632193d8fb4814bd93526995b209afbbb9f293468cfc50ca1bddaa3cb752b"
         }
     },
@@ -48,10 +48,10 @@
     "autoupdate": {
         "architecture": {
             "64bit": {
-                "url": "https://github.com/deskflow/deskflow/releases/download/v$version/deskflow-$version-win-x64.msi#/setup.msi"
+                "url": "https://github.com/deskflow/deskflow/releases/download/v$version/deskflow-$version-win-x64.msi#/setup.msi_"
             },
             "arm64": {
-                "url": "https://github.com/deskflow/deskflow/releases/download/v$version/deskflow-$version-win-arm64.msi#/setup.msi"
+                "url": "https://github.com/deskflow/deskflow/releases/download/v$version/deskflow-$version-win-arm64.msi#/setup.msi_"
             }
         },
         "hash": {

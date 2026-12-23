@@ -1,13 +1,14 @@
-# 管理员已在 pre_install 断言；此处只跑 msiexec。
-$msi = Get-ChildItem -LiteralPath $dir -Filter '*.msi' -File -ErrorAction SilentlyContinue |
-    Select-Object -First 1
-if (-not $msi) { throw 'deskflow: setup.msi not found in $dir' }
+﻿# Scoop 会把 *.msi 当归档解压；用 setup.msi_ 绕过，再改回给 msiexec。
+$msi_ = Join-Path $dir 'setup.msi_'
+$msi = Join-Path $dir 'setup.msi'
+if (-not (Test-Path -LiteralPath $msi_)) { throw "deskflow: setup.msi_ not found in $dir" }
+Move-Item -LiteralPath $msi_ -Destination $msi -Force
 
-# WiX 属性名是 INSTALL_ROOT（不是 INSTALLDIR）；末尾反斜杠避免路径拼接错误。
+# WiX 属性是 INSTALL_ROOT（不是 INSTALLDIR）；末尾反斜杠。
 $root = $dir.TrimEnd('\') + '\'
 $log = Join-Path $env:TEMP 'scoop-deskflow-msi.log'
 $p = Start-Process -FilePath 'msiexec.exe' -ArgumentList @(
-    '/i', "`"$($msi.FullName)`""
+    '/i', "`"$msi`""
     '/qn'
     '/norestart'
     "INSTALL_ROOT=`"$root`""
@@ -17,4 +18,4 @@ if ($p.ExitCode -notin 0, 3010) {
     throw "deskflow: msiexec failed exit=$($p.ExitCode) (log: $log)"
 }
 
-Remove-Item -LiteralPath $msi.FullName -Force -ErrorAction SilentlyContinue
+Remove-Item -LiteralPath $msi -Force -ErrorAction SilentlyContinue
