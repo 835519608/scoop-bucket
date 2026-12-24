@@ -91,12 +91,12 @@ jobs:
           if ($staleIssue -and $staleIssue.body -match '<!--state:(.*?)-->') {
               try { $state = $Matches[1] | ConvertFrom-Json -AsHashtable } catch { $state = @{} }
           }
-          $today = [DateTimeOffset]::UtcNow.Date
+          $today = [DateTime]::UtcNow.Date
           $newState = @{}
           foreach ($b in $behind) {
               $key = "$($b.app)|$($b.scoop)|$($b.latest)"
               $since = if ($state.ContainsKey($key) -and $state[$key]) {
-                  [DateTimeOffset]::Parse([string]$state[$key])
+                  [DateTime]::Parse([string]$state[$key])
               } else { $today }
               $newState[$key] = $since.ToString('yyyy-MM-dd')
           }
@@ -105,7 +105,7 @@ jobs:
           $staleRows = @()
           foreach ($b in $behind) {
               $key = "$($b.app)|$($b.scoop)|$($b.latest)"
-              $since = [DateTimeOffset]::Parse($newState[$key])
+              $since = [DateTime]::Parse([string]$newState[$key])
               $days = ($today - $since).TotalDays
               if ($days -ge $thresholdDays) {
                   $staleRows += "| $($b.app) | $($b.scoop) | $($b.latest) | $($since.ToString('yyyy-MM-dd')) | $([int]$days) 天 |"
