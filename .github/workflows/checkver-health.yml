@@ -1,5 +1,7 @@
-# 定期全量 checkver 健康巡检：Excavator 对匹配失败会静默跳过，
-# 这里单独巡检任何 checkver 报错并自动开/更新/关闭 issue，避免漏更无人察觉。
+# 定期全量 checkver 健康巡检：
+#  1) Excavator 对 checkver 报错会静默跳过 → 任何检测失败自动开/更新 issue
+#  2) 检测正常但 autoupdate 长期未落地 → 记录持续落后天数，超过阈值开 stale issue
+# 状态保存在 issue 正文，不向 main 额外提交，避免与 Excavator 推送冲突。
 name: Checkver Health
 
 on:
@@ -25,11 +27,13 @@ jobs:
           repository: ScoopInstaller/Scoop
           path: scoop-src
 
-      - name: Run checkver on all manifests
+      - name: Run checkver and report
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
+          STALE_DAYS: '1'
         run: |
+          $ErrorActionPreference = 'Continue'
           $checkver = Join-Path $env:GITHUB_WORKSPACE 'scoop-src\bin\checkver.ps1'
           $bucketDir = Join-Path $env:GITHUB_WORKSPACE 'bucket'
           $out = & $checkver -Dir $bucketDir 2>&1 | Out-String
@@ -40,22 +44,83 @@ jobs:
               $_ -match '^\s*[\w.-]+:\s+' -and
               $_ -match "couldn't|invalid version|Permanent Redirect|Exception|is not valid|error"
           })
-
-          Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "## Checkver Health`n`n````text`n$($out.Trim())`n````"
-
-          $title = 'checkver: broken manifest(s)'
-          $body = if ($bad.Count -gt 0) {
-              "自动巡检发现以下 manifest 检测失败：`n`n````text`n$($bad -join "`n")`n````"
-          } else {
-              '所有 manifest 检测正常，关闭此 issue。'
+          $behind = @()
+          foreach ($line in $lines) {
+              if ($line -match '^\s*(?<app>[\w.-]+):\s+(?<latest>[^\s]+)\s+\(scoop version is (?<cur>[^)]+)\)\s+autoupdate available') {
+                  $behind += [pscustomobject]@{
+                      app    = $Matches['app']
+                      scoop  = $Matches['cur']
+                      latest = $Matches['latest']
+                  }
+              }
           }
 
-          $open = gh issue list --state open --search "$title in:title" --json number,title | ConvertFrom-Json
-          $issue = $open | Where-Object { $_.title -eq $title } | Select-Object -First 1
+          # 无 checkver 的固定版本/平台型应用（不参与落后计数）
+          $exceptions = @('metatrader4', 'metatrader5', 'steam')
+          $behind = @($behind | Where-Object { $exceptions -notcontains $_.app })
 
+          $summary = @('## Checkver Health', '', "检测失败: $($bad.Count) · 落后待更新: $($behind.Count)", '', '```text', $out.Trim(), '```')
+          Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value ($summary -join "`n")
+
+          function Get-IssueByTitle([string]$title) {
+              $list = gh issue list --state open --search "$title in:title" --json number,title,body | ConvertFrom-Json
+              return ($list | Where-Object { $_.title -eq $title } | Select-Object -First 1)
+          }
+
+          # --- 1. 检测失败 issue ---
+          $brokenTitle = 'checkver: broken manifest(s)'
+          $brokenIssue = Get-IssueByTitle $brokenTitle
+          $brokenBody = if ($bad.Count -gt 0) {
+              "自动巡检发现以下 manifest 检测失败：`n`n````text`n$($bad -join "`n")`n````"
+          } else { '所有 manifest 检测正常，关闭此 issue。' }
           if ($bad.Count -gt 0) {
-              if ($issue) { gh issue edit $issue.number --body $body }
-              else { gh issue create --title $title --body $body }
-          } elseif ($issue) {
-              gh issue close $issue.number --comment $body
+              if ($brokenIssue) { gh issue edit $brokenIssue.number --body $brokenBody }
+              else { gh issue create --title $brokenTitle --body $brokenBody }
+          } elseif ($brokenIssue) {
+              gh issue close $brokenIssue.number --comment $brokenBody
+          }
+
+          # --- 2. 长期落后 issue（状态以 JSON 存在 issue 正文）---
+          $staleTitle = 'checkver: stale version(s)'
+          $staleIssue = Get-IssueByTitle $staleTitle
+          $state = @{}
+          if ($staleIssue -and $staleIssue.body -match '<!--state:(.*?)-->') {
+              try { $state = $Matches[1] | ConvertFrom-Json -AsHashtable } catch { $state = @{} }
+          }
+          $today = [DateTimeOffset]::UtcNow.Date
+          $newState = @{}
+          foreach ($b in $behind) {
+              $key = "$($b.app)|$($b.scoop)|$($b.latest)"
+              $since = if ($state.ContainsKey($key) -and $state[$key]) {
+                  [DateTimeOffset]::Parse([string]$state[$key])
+              } else { $today }
+              $newState[$key] = $since.ToString('yyyy-MM-dd')
+          }
+
+          $thresholdDays = [int]$env:STALE_DAYS
+          $staleRows = @()
+          foreach ($b in $behind) {
+              $key = "$($b.app)|$($b.scoop)|$($b.latest)"
+              $since = [DateTimeOffset]::Parse($newState[$key])
+              $days = ($today - $since).TotalDays
+              if ($days -ge $thresholdDays) {
+                  $staleRows += "| $($b.app) | $($b.scoop) | $($b.latest) | $($since.ToString('yyyy-MM-dd')) | $([int]$days) 天 |"
+              }
+          }
+
+          $stateJson = $newState | ConvertTo-Json -Compress
+          if ($staleRows.Count -gt 0) {
+              $body = @"
+          以下应用已被 checkver 发现新版本，但 Excavator 超过 $thresholdDays 天仍未落地更新（可能 autoupdate URL/hash 失败），请检查对应 manifest：
+
+          | 应用 | manifest 版本 | 最新版本 | 首次发现 | 持续 |
+          |------|---------------|----------|----------|------|
+          $($staleRows -join "`n")
+
+          <!--state:$stateJson-->
+          "@
+              if ($staleIssue) { gh issue edit $staleIssue.number --body $body }
+              else { gh issue create --title $staleTitle --body $body }
+          } elseif ($staleIssue) {
+              gh issue close $staleIssue.number --comment '落后应用已恢复更新，关闭此 issue。'
           }

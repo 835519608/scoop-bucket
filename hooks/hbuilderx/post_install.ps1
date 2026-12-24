@@ -20,5 +20,4 @@ if ($item -and $item.LinkType) {
     }
 }
 
-# IDE 版本由 scoop update 管理。
-Remove-Item (Join-Path $dir 'Updater.exe') -Force -ErrorAction SilentlyContinue
+# IDE 版本由 scoop update 管理；Updater.exe 由 hooks/hbuilderx/persist.ps1 的 $updaterPatterns 隔离。

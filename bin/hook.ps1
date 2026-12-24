@@ -7,6 +7,7 @@
 #   $persistMappings            — Install/Uninstall-PersistDataLinks
 #   $vendorShortcutExtraNames   — Clear-CurrentAppVendorShortcuts -ExtraNames
 #   $stopProcessNames           — 卸载阶段 Stop-ScoopAppProcesses（支持 Get-Process 通配）
+#   $updaterPatterns            — 安装阶段 Disable-AppBuiltInUpdater（相对 $dir，支持通配，移动到 persist 可回滚）
 
 param (
     [Parameter(Mandatory = $true, Position = 0)]
@@ -42,6 +43,7 @@ $shortcutPhases = $installPhases + $uninstallPhases
 $persistMappings = $null
 $vendorShortcutExtraNames = @()
 $stopProcessNames = @()
+$updaterPatterns = @()
 
 if ($hookApp) {
     $persistFile = Join-Path $bucketRoot "hooks\$hookApp\persist.ps1"
@@ -56,6 +58,10 @@ if (($hookLeaf -in $uninstallPhases) -and $stopProcessNames -and $stopProcessNam
 
 if (($hookLeaf -in $installPhases) -and $persistMappings -and $persistMappings.Count -gt 0) {
     Install-PersistDataLinks -Mappings $persistMappings -Log:$true
+}
+
+if (($hookLeaf -in $installPhases) -and $updaterPatterns -and $updaterPatterns.Count -gt 0) {
+    Disable-AppBuiltInUpdater -Patterns $updaterPatterns -Log:$true
 }
 
 # post_uninstall：先拆联接再跑脚本（如 uuyc 清残留实目录）。

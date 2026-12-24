@@ -10,11 +10,12 @@
 #   Stop-ScoopAppProcesses / Stop-ScoopService / Start-ScoopService
 #   Remove-ScoopService / Set-ScoopServiceBinPath
 #   Clear-ScoopAppCompatRunAsAdmin / Repair-ScoopHkcuRunPath / Repair-ScoopScheduledTaskAction
+#   Disable-AppBuiltInUpdater
 #
 # Mapping: Label, Source, Target, EnsureTarget（可选）
 # 联接规则统一：源若已是 Junction 则跳过迁移，只重建联接；实目录则先迁入 persist 再联接。
 # 各 app 写在 hooks/<app>/persist.ps1，由 bin/hook.ps1 按 phase 自动加载：
-#   $persistMappings · $vendorShortcutExtraNames · $stopProcessNames（可选）
+#   $persistMappings · $vendorShortcutExtraNames · $stopProcessNames · $updaterPatterns（可选）
 
 #region 路径判定（跳过已有联接，避免把 persist 再拷回 portable）
 
@@ -1070,6 +1071,55 @@ function Uninstall-PersistDataLinks {
     if (-not $AppDir) { $AppDir = $dir }
     if (-not $PersistDir) { $PersistDir = $persist_dir }
     Set-PersistDataLinks -Mode Uninstall -Mappings $Mappings -AppDir $AppDir -PersistDir $PersistDir -Log:$Log
+}
+
+#endregion
+
+#region 内置更新器隔离（移动而非删除，保留相对路径以便回滚）
+
+function Disable-AppBuiltInUpdater {
+    <#
+    .SYNOPSIS
+      把厂商自带更新器移出安装目录到 persist\_disabled_updaters\<app>\，避免绕过 Scoop 自行更新。
+      只移动显式列出的独立更新器文件（绝不碰主程序/DLL/.node），按原相对路径归档以便随时还原。
+      每次 install/升级都会重新执行，新版本解包带回的更新器会被再次隔离；同名备份已存在时仅移除新副本。
+    #>
+    param (
+        [Parameter(Mandatory = $true)]
+        [string[]]$Patterns,
+        [string]$AppName,
+        [string]$AppDir,
+        [string]$PersistDir,
+        [switch]$Log
+    )
+    if (-not $AppName) { $AppName = $app }
+    if (-not $AppDir) { $AppDir = $dir }
+    if (-not $PersistDir) { $PersistDir = $persist_dir }
+    if (-not $AppName -or -not $AppDir -or -not $PersistDir) { return }
+
+    $quarantineRoot = Join-Path $PersistDir '_disabled_updaters'
+    $baseLen = $AppDir.TrimEnd('\').Length
+
+    foreach ($pat in $Patterns) {
+        $fullPattern = Join-Path $AppDir $pat
+        foreach ($item in @(Get-Item -Path $fullPattern -Force -ErrorAction SilentlyContinue | Where-Object { -not $_.PSIsContainer })) {
+            if (-not (Test-RealPath -Path $item.FullName)) { continue }
+            $rel = $item.FullName.Substring($baseLen).TrimStart('\')
+            $dest = Join-Path (Join-Path $quarantineRoot $AppName) $rel
+            $parent = Split-Path -Path $dest -Parent
+            if (-not (Test-Path -LiteralPath $parent)) {
+                New-Item -ItemType Directory -Path $parent -Force | Out-Null
+            }
+            if (Test-Path -LiteralPath $dest) {
+                # 已有历史归档，不覆盖；仅清掉本次解包带回的副本
+                Remove-Item -LiteralPath $item.FullName -Force -ErrorAction SilentlyContinue
+                if ($Log) { info "[updater] ${AppName}: removed new copy of $rel (backup kept)" }
+            } else {
+                Move-Item -LiteralPath $item.FullName -Destination $dest -Force -ErrorAction SilentlyContinue
+                if ($Log) { info "[updater] ${AppName}: quarantined $rel" }
+            }
+        }
+    }
 }
 
 #endregion

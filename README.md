@@ -1,6 +1,6 @@
 # scoop-bucket
 
-个人 [Scoop](https://scoop.sh) bucket。版本与 hash 由 GitHub Actions **Excavator** 每 4 小时自动更新，并由 **Checkver Health** 每 4 小时全量巡检检测失败。
+个人 [Scoop](https://scoop.sh) bucket。版本与 hash 由 GitHub Actions **Excavator** 每 4 小时自动更新，并由 **Checkver Health** 每 4 小时全量巡检（检测失败 + 长期落后告警）。所有应用更新统一由 Scoop 控制，内置更新器在安装/升级时自动隔离。
 
 ## 版本检测约定
 
@@ -57,7 +57,7 @@ scoop update *
 
 开机自启跟应用内开关：安装器可不默认打开；更新只把 Run / 计划任务 / 服务指回 `current`；卸载才清理。若计划任务报 740，检查 exe 是否勾了「以管理员身份运行此程序」。
 
-`bin/hook.ps1` 会按 phase 自动：加载 `hooks/<app>/persist.ps1`（`$persistMappings` / `$vendorShortcutExtraNames` / `$stopProcessNames`）→ 安装联接或卸载停进程并拆联接 → 执行可选的专属脚本 → 清厂商图标。无额外逻辑时 manifest 可挂 `hooks/_shared/post_install.ps1`（或 `pre_uninstall` / `uninstall`）。
+`bin/hook.ps1` 会按 phase 自动：加载 `hooks/<app>/persist.ps1`（`$persistMappings` / `$vendorShortcutExtraNames` / `$stopProcessNames` / `$updaterPatterns`）→ 安装联接或卸载停进程并拆联接 → 安装阶段隔离内置更新器（`$updaterPatterns` 按原相对路径移到 `persist\_disabled_updaters\<app>\`，可回滚，仅匹配显式列出的独立更新器文件）→ 执行可选的专属脚本 → 清厂商图标。无额外逻辑时 manifest 可挂 `hooks/_shared/post_install.ps1`（或 `pre_uninstall` / `uninstall`）。
 
 ## 仓库
 
