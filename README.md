@@ -48,6 +48,7 @@ scoop update *
 | uu | 网易 UU 加速器（需管理员） |
 | uuyc | 网易 UU 远程（需管理员） |
 | todesk | ToDesk 远程桌面 |
+| ldplayer14 | 雷电模拟器 14（Android 模拟器，需管理员） |
 | wegame | WeGame |
 | metatrader4 | MT4 便携模板（多开 `bin/mt-clone.ps1`） |
 | metatrader5 | MT5 便携模板（多开 `bin/mt-clone.ps1`） |

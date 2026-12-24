@@ -1,0 +1,57 @@
+{
+    "version": "14.1.0.3",
+    "description": "雷电模拟器 14（Android 模拟器，安装需管理员）",
+    "homepage": "https://www.ldmnq.com/",
+    "license": {
+        "identifier": "Proprietary",
+        "url": "https://www.ldmnq.com/"
+    },
+    "url": "https://lddl01.ldmnq.com/download/leidian14/ldinst_14.1.0.3.0.exe",
+    "hash": "17b400773cc69295deb2585626abe402bce8998f3872f7ab9a41b07d08ce2fd6",
+    "pre_install": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/ldplayer14/pre_install.ps1'",
+    "installer": {
+        "script": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/ldplayer14/install.ps1'"
+    },
+    "post_install": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/ldplayer14/post_install.ps1'",
+    "pre_uninstall": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/ldplayer14/pre_uninstall.ps1'",
+    "uninstaller": {
+        "script": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/ldplayer14/uninstall.ps1'"
+    },
+    "persist": [
+        "vms"
+    ],
+    "bin": [
+        [
+            "dnplayer.exe",
+            "ldplayer14"
+        ],
+        [
+            "ldconsole.exe",
+            "ldconsole"
+        ]
+    ],
+    "shortcuts": [
+        [
+            "dnplayer.exe",
+            "雷电模拟器14"
+        ]
+    ],
+    "notes": "需管理员 PowerShell。数据：vms、%APPDATA%\\leidian14、%APPDATA%\\changzhi2、文档\\leidian14 → persist。驱动在 C:\\Program Files\\ldplayer9box；LDPlayerSvr 服务安装后设为手动并停止（避免常驻进程阻塞 Scoop 更新）。升级前先关闭模拟器/多开器；更新统一用 `scoop update ldplayer14`。",
+    "checkver": {
+        "script": [
+            "$html = (Invoke-WebRequest -Uri 'https://www.ldmnq.com/' -UseBasicParsing).Content",
+            "if ($html -match '\\\\\"download64\\\\\":\\{(?<json>[^}]+)\\}') {",
+            "    $raw = '{' + ($Matches.json -replace '\\\\\"', '\"') + '}'",
+            "    $info = $raw | ConvertFrom-Json",
+            "    \"$($info.versionName)=====$($info.downloadUrl)\"",
+            "}"
+        ],
+        "regex": "(.*)=====(?<url>.*)"
+    },
+    "autoupdate": {
+        "url": "$matchUrl",
+        "hash": {
+            "mode": "download"
+        }
+    }
+}
