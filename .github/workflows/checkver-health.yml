@@ -59,6 +59,7 @@ jobs:
           $exceptions = @('metatrader4', 'metatrader5', 'steam')
           $behind = @($behind | Where-Object { $exceptions -notcontains $_.app })
 
+          Write-Output "Checkver Health: failed=$($bad.Count), behind=$($behind.Count)"
           $summary = @('## Checkver Health', '', "检测失败: $($bad.Count) · 落后待更新: $($behind.Count)", '', '```text', $out.Trim(), '```')
           Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value ($summary -join "`n")
 
