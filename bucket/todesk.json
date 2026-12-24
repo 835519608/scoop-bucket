@@ -6,8 +6,7 @@
         "identifier": "Proprietary",
         "url": "https://www.todesk.com/licence.html"
     },
-    "url": "https://dl.todesk.com/irrigation/ToDesk_5.5.3.0.exe#/dl.7z",
-    "hash": "f0dbb18c80ddfbb72ab3b6ae6639a4f5026dc0682fd123ed19288cc42d34d169",
+    "url": "https://dl.todesk.com/windows/ToDesk_Setup.exe#/dl.7z",
     "installer": {
         "script": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\\\*\\\\bin\\\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/todesk/install.ps1'"
     },
@@ -33,10 +32,5 @@
         ],
         "regex": "(?<version>[\\d.]+)=====(?<url>.*)"
     },
-    "autoupdate": {
-        "url": "$matchUrl#/dl.7z",
-        "hash": {
-            "mode": "download"
-        }
-    }
+    "autoupdate": {}
 }
