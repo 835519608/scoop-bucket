@@ -1,0 +1,26 @@
+{
+    "version": "0.4.87",
+    "description": "多编码代理协作中心（CLI + Web UI）",
+    "homepage": "https://github.com/ChesterRa/cccc",
+    "license": "Apache-2.0",
+    "url": "https://github.com/ChesterRa/cccc/releases/download/v0.4.87/cccc-v0.4.87-x86_64-pc-windows-msvc.zip",
+    "hash": "67dde9d193bc8edc0d480bb846c64f851772df59ed6b066965e7ffa1c1a96107",
+    "extract_dir": "cccc-v0.4.87-x86_64-pc-windows-msvc",
+    "bin": [
+        [
+            "cccc.exe",
+            "cccc"
+        ]
+    ],
+    "notes": "数据在 persist\\.cccc（联接 %USERPROFILE%\\.cccc），Web UI 默认 http://127.0.0.1:8848。升级前先 `cccc daemon stop`（daemon 运行时 Scoop 会跳过更新）；更新统一用 `scoop update cccc`，内置 `cccc update` 仅支持独立安装。",
+    "post_install": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/_shared/post_install.ps1'",
+    "pre_uninstall": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/cccc/pre_uninstall.ps1'",
+    "checkver": "github",
+    "autoupdate": {
+        "url": "https://github.com/ChesterRa/cccc/releases/download/v$version/cccc-v$version-x86_64-pc-windows-msvc.zip",
+        "extract_dir": "cccc-v$version-x86_64-pc-windows-msvc",
+        "hash": {
+            "mode": "download"
+        }
+    }
+}

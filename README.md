@@ -30,6 +30,7 @@ scoop update *
 | moor | 本地 MCP 网关 |
 | symm | 软链接管理（CLI + GUI） |
 | CLIProxyAPI | 多 CLI → 兼容 API |
+| cccc | 多编码代理协作中心（CLI + Web UI，常驻 daemon） |
 | hbuilderx | HBuilderX（uni-app / 多端 IDE） |
 | motty | SSH 工作台 |
 | winshun | 文件 / 内容搜索 |
