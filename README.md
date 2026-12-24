@@ -1,6 +1,10 @@
 # scoop-bucket
 
-个人 [Scoop](https://scoop.sh) bucket。版本与 hash 由 GitHub Actions **Excavator** 每 4 小时自动更新。
+个人 [Scoop](https://scoop.sh) bucket。版本与 hash 由 GitHub Actions **Excavator** 每 4 小时自动更新，并由 **Checkver Health** 每 4 小时全量巡检检测失败。
+
+## 版本检测约定
+
+优先使用官方结构化接口（GitHub API `checkver: "github"`、JSON `jsonpath`、或官方更新 API 的 `checkver.script` 输出 `version=====url` + `autoupdate.url: "$matchUrl"`），hash 统一 `{"mode": "download"}` 由 Scoop 下载后计算；避免依赖安装包文件名或 HTML 文案正则（厂商改名/改版会导致静默漏更）。新增/修改 manifest 后可本地执行 `checkver.ps1 -Dir bucket` 验证。
 
 ## 使用
 
@@ -62,7 +66,7 @@ bucket/                 manifest
 bin/                    hook.ps1 · utils.ps1 · mt-clone.ps1
 hooks/<app>/            persist.ps1 + 仅保留有额外逻辑的 phase 脚本
 hooks/_shared/          无专属逻辑时的 phase 入口
-.github/workflows/      Excavator · Issues
+.github/workflows/      Excavator · Checkver Health · Issues
 ```
 
 Hash 校验失败可开 issue，标题：`app@version: Hash check failed`。

@@ -1,0 +1,61 @@
+# 定期全量 checkver 健康巡检：Excavator 对匹配失败会静默跳过，
+# 这里单独巡检任何 checkver 报错并自动开/更新/关闭 issue，避免漏更无人察觉。
+name: Checkver Health
+
+on:
+  schedule:
+    - cron: '50 */4 * * *' # 每 4 小时 UTC，与 Excavator (:20) 错开
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  checkver:
+    name: Scan all manifests
+    runs-on: windows-latest
+    steps:
+      - name: Checkout bucket
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Checkout Scoop toolchain
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ScoopInstaller/Scoop
+          path: scoop-src
+
+      - name: Run checkver on all manifests
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $checkver = Join-Path $env:GITHUB_WORKSPACE 'scoop-src\bin\checkver.ps1'
+          $bucketDir = Join-Path $env:GITHUB_WORKSPACE 'bucket'
+          $out = & $checkver -Dir $bucketDir 2>&1 | Out-String
+          Write-Host $out
+
+          $lines = $out -split "\r?\n"
+          $bad = @($lines | Where-Object {
+              $_ -match '^\s*[\w.-]+:\s+' -and
+              $_ -match "couldn't|invalid version|Permanent Redirect|Exception|is not valid|error"
+          })
+
+          Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "## Checkver Health`n`n````text`n$($out.Trim())`n````"
+
+          $title = 'checkver: broken manifest(s)'
+          $body = if ($bad.Count -gt 0) {
+              "自动巡检发现以下 manifest 检测失败：`n`n````text`n$($bad -join "`n")`n````"
+          } else {
+              '所有 manifest 检测正常，关闭此 issue。'
+          }
+
+          $open = gh issue list --state open --search "$title in:title" --json number,title | ConvertFrom-Json
+          $issue = $open | Where-Object { $_.title -eq $title } | Select-Object -First 1
+
+          if ($bad.Count -gt 0) {
+              if ($issue) { gh issue edit $issue.number --body $body }
+              else { gh issue create --title $title --body $body }
+          } elseif ($issue) {
+              gh issue close $issue.number --comment $body
+          }

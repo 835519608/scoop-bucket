@@ -36,18 +36,17 @@
     "post_install": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/codebuddy-cn/post_install.ps1'",
     "pre_uninstall": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/_shared/pre_uninstall.ps1'",
     "checkver": {
-        "url": "https://www.codebuddy.cn/v2/update?platform=ide-win32-x64-user",
-        "regex": "CodeBuddy-win32-x64-user-(?<version>\\d+(?:\\.\\d+)+)-(?<sha>[0-9a-f]+)-cn\\.exe"
+        "script": [
+            "$j = Invoke-RestMethod 'https://www.codebuddy.cn/v2/update?platform=ide-win32-x64-user' -TimeoutSec 30",
+            "if (-not $j.version -or -not $j.url) { throw 'codebuddy-cn: update API missing version/url' }",
+            "\"$($j.version)=====$($j.url)\""
+        ],
+        "regex": "(?<version>[\\d.]+)=====(?<url>.*)"
     },
     "autoupdate": {
-        "architecture": {
-            "64bit": {
-                "url": "https://download.codebuddy.cn/aiide/win32-x64-user/CodeBuddy-win32-x64-user-$version-$matchSha-cn.exe",
-                "hash": {
-                    "url": "https://www.codebuddy.cn/v2/update?platform=ide-win32-x64-user",
-                    "jsonpath": "$.sha256hash"
-                }
-            }
+        "url": "$matchUrl",
+        "hash": {
+            "mode": "download"
         }
     }
 }

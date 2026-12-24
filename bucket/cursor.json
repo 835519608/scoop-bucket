@@ -35,17 +35,26 @@
     "post_install": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/cursor/post_install.ps1'",
     "pre_uninstall": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/_shared/pre_uninstall.ps1'",
     "checkver": {
-        "url": "https://www.cursor.com/api/download?platform=win32-x64-user&releaseTrack=stable",
-        "regex": "production/(?<Code>[\\w]+)/win32.*-([\\d.]+)\\.exe"
+        "url": "https://cursor.com/api/download?platform=win32-x64-user&releaseTrack=stable",
+        "script": [
+            "$x64 = Invoke-RestMethod 'https://cursor.com/api/download?platform=win32-x64-user&releaseTrack=stable' -TimeoutSec 30",
+            "$arm64 = Invoke-RestMethod 'https://cursor.com/api/download?platform=win32-arm64-user&releaseTrack=stable' -TimeoutSec 30",
+            "if (-not $x64.version -or -not $x64.downloadUrl -or -not $arm64.downloadUrl) { throw 'cursor: download API missing version/downloadUrl' }",
+            "\"$($x64.version)=====$($x64.downloadUrl)=====$($arm64.downloadUrl)\""
+        ],
+        "regex": "(?<version>[\\d.]+)=====(?<x64>.*?)=====(?<arm64>.*)"
     },
     "autoupdate": {
         "architecture": {
             "64bit": {
-                "url": "https://downloads.cursor.com/production/$matchCode/win32/x64/user-setup/GrokBuildUserSetup-x64-$version.exe"
+                "url": "$matchX64"
             },
             "arm64": {
-                "url": "https://downloads.cursor.com/production/$matchCode/win32/arm64/user-setup/GrokBuildUserSetup-arm64-$version.exe"
+                "url": "$matchArm64"
             }
+        },
+        "hash": {
+            "mode": "download"
         }
     }
 }

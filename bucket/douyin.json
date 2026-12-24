@@ -17,11 +17,15 @@
     ],
     "notes": "%APPDATA%\\douyin / douyin_lynx / douyin_widget → persist。",
     "checkver": {
-        "url": "https://www.douyin.com/downloadpage/pc",
-        "regex": "/douyin-pc-client/(?<id>\\d+)/releases/(?<build>\\d+)/([\\d.]+)/win32-ia32/"
+        "script": [
+            "$h = (Invoke-WebRequest -Uri 'https://www.douyin.com/downloadpage/pc' -UseBasicParsing -TimeoutSec 30).Content",
+            "if ($h -notmatch '(https://\\S*?/douyin-pc-client/\\S*?/win32-ia32/douyin-v([\\d.]+)-win32-ia32-douyin\\.exe)') { throw 'douyin: Windows installer link not found' }",
+            "\"$($Matches[2])=====$($Matches[1])\""
+        ],
+        "regex": "(?<version>[\\d.]+)=====(?<url>.*)"
     },
     "autoupdate": {
-        "url": "https://www.douyin.com/download/pc/obj/douyin-pc-web/douyin-pc-client/$matchId/releases/$matchBuild/$version/win32-ia32/douyin-v$version-win32-ia32-douyin.exe#/dl.7z",
+        "url": "$matchUrl#/dl.7z",
         "hash": {
             "mode": "download"
         }

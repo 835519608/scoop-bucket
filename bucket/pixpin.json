@@ -27,11 +27,15 @@
     "post_install": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/pixpin/post_install.ps1'",
     "pre_uninstall": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/_shared/pre_uninstall.ps1'",
     "checkver": {
-        "url": "https://pixpin.cn/download",
-        "regex": "PixPin_win_(?<version>\\d+(?:\\.\\d+)+)\\.zip"
+        "script": [
+            "$h = (Invoke-WebRequest -Uri 'https://pixpin.cn/download' -UseBasicParsing -TimeoutSec 30).Content",
+            "if ($h -notmatch '(https://down\\.pixpin\\.cn/PixPin_win_([\\d.]+)\\.zip)') { throw 'pixpin: installer link not found' }",
+            "\"$($Matches[2])=====$($Matches[1])\""
+        ],
+        "regex": "(?<version>[\\d.]+)=====(?<url>.*)"
     },
     "autoupdate": {
-        "url": "https://down.pixpin.cn/PixPin_win_$version.zip",
+        "url": "$matchUrl",
         "hash": {
             "mode": "download"
         }

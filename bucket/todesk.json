@@ -27,15 +27,14 @@
     "notes": "%LOCALAPPDATA%\\ToDesk → persist/LocalAppData；config.ini / Logs → persist。",
     "checkver": {
         "script": [
-            "$h = (Invoke-WebRequest -Uri 'https://www.todesk.com/download.html' -UseBasicParsing).Content -replace [regex]::Escape('\\u002F'),'/'",
-            "if ($h -match 'win_link:\"(https://dl\\.todesk\\.com/irrigation/ToDesk_([\\d.]+)\\.exe)\"') {",
-            "    \"$($Matches[2])=====$($Matches[1])\"",
-            "}"
+            "$h = (Invoke-WebRequest -Uri 'https://www.todesk.com/download.html' -UseBasicParsing -TimeoutSec 30).Content -replace [regex]::Escape('\\u002F'),'/'",
+            "if ($h -notmatch 'https://dl\\.todesk\\.com/irrigation/ToDesk_([\\d.]+)\\.exe') { throw 'todesk: Windows installer link not found on download page' }",
+            "\"$($Matches[1])=====$($Matches[0])\""
         ],
         "regex": "(?<version>[\\d.]+)=====(?<url>.*)"
     },
     "autoupdate": {
-        "url": "$matchUrl",
+        "url": "$matchUrl#/dl.7z",
         "hash": {
             "mode": "download"
         }

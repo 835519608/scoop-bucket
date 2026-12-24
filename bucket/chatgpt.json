@@ -45,6 +45,9 @@
             "arm64": {
                 "url": "https://persistent.oaistatic.com/codex-app-prod/releases/$version/ChatGPT-arm64.msix#/dl.zip"
             }
+        },
+        "hash": {
+            "mode": "download"
         }
     }
 }

@@ -40,18 +40,17 @@
         "script": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/workbuddy-cn/uninstall.ps1'"
     },
     "checkver": {
-        "url": "https://www.workbuddy.cn/v2/update?platform=workbuddy-win32-x64-user",
-        "regex": "WorkBuddy-win32-x64-user-(?<version>\\d+(?:\\.\\d+)+)-(?<sha>[0-9a-f]+)\\.exe"
+        "script": [
+            "$j = Invoke-RestMethod 'https://www.workbuddy.cn/v2/update?platform=workbuddy-win32-x64-user' -TimeoutSec 30",
+            "if (-not $j.version -or -not $j.url) { throw 'workbuddy-cn: update API missing version/url' }",
+            "\"$($j.version)=====$($j.url)\""
+        ],
+        "regex": "(?<version>[\\d.]+)=====(?<url>.*)"
     },
     "autoupdate": {
-        "architecture": {
-            "64bit": {
-                "url": "https://download.codebuddy.cn/workbuddy/saas/win32-x64-user/WorkBuddy-win32-x64-user-$version-$matchSha.exe#/dl.7z",
-                "hash": {
-                    "url": "https://www.workbuddy.cn/v2/update?platform=workbuddy-win32-x64-user",
-                    "jsonpath": "$.sha256hash"
-                }
-            }
+        "url": "$matchUrl#/dl.7z",
+        "hash": {
+            "mode": "download"
         }
     }
 }
