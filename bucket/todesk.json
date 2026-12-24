@@ -1,13 +1,13 @@
 {
-    "version": "5.5.0.0",
+    "version": "5.5.3.0",
     "description": "ToDesk 远程桌面",
     "homepage": "https://www.todesk.com/",
     "license": {
         "identifier": "Proprietary",
         "url": "https://www.todesk.com/licence.html"
     },
-    "url": "https://dl.todesk.com/irrigation/ToDesk_5.5.0.0.exe#/dl.7z",
-    "hash": "6e513c0f4f484296a52bc7927b05ec43124e92a357829cf7616c4afebf2002d9",
+    "url": "https://dl.todesk.com/irrigation/ToDesk_5.5.3.0.exe#/dl.7z",
+    "hash": "f0dbb18c80ddfbb72ab3b6ae6639a4f5026dc0682fd123ed19288cc42d34d169",
     "installer": {
         "script": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\\\*\\\\bin\\\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/todesk/install.ps1'"
     },
