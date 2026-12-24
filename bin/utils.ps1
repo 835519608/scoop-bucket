@@ -885,6 +885,37 @@ function Repair-ScoopScheduledTaskAction {
 
 #region VS Code 系 portable（cursor / codebuddy 等共用）
 
+function Update-VscodeVersionedPaths {
+    param (
+        [Parameter(Mandatory = $true)]
+        [string]$FilePath,
+        [Parameter(Mandatory = $true)]
+        [string]$AppDir,
+        [Parameter(Mandatory = $true)]
+        [string]$Version
+    )
+    if (-not (Test-Path -LiteralPath $FilePath)) { return $false }
+
+    $appFull = [System.IO.Path]::GetFullPath($AppDir).TrimEnd('\')
+    $installFolder = Split-Path -Path (Split-Path -Path $appFull -Parent) -Leaf
+    $targetVersion = Split-Path -Path $appFull -Leaf
+    if (-not $installFolder -or -not $targetVersion) { return $false }
+    if ($targetVersion -eq 'current') { $targetVersion = $Version }
+
+    # 持久化 JSON 中保存的是绝对路径（含旧版本目录）。升级后旧目录被删除，
+    # 需把 apps\<app>\<旧版本>\ 下的 data\extensions 与 resources\app 路径刷新到当前版本。
+    $sep = '(?:\\\\|/)'
+    $pattern = '(?i)(' + [regex]::Escape($installFolder) + $sep + ')(?!' +
+        [regex]::Escape($targetVersion) + $sep + ')[^\\/"\r\n]+(' + $sep +
+        '(?:data' + $sep + 'extensions|resources' + $sep + 'app)' + $sep + ')'
+    $text = [System.IO.File]::ReadAllText($FilePath)
+    $updated = [regex]::Replace($text, $pattern, '${1}' + $targetVersion + '${2}')
+    if ($updated -eq $text) { return $false }
+
+    [System.IO.File]::WriteAllText($FilePath, $updated, (New-Object System.Text.UTF8Encoding($false)))
+    return $true
+}
+
 function Initialize-VscodePortableData {
     param (
         [string]$AppDir,
@@ -892,9 +923,7 @@ function Initialize-VscodePortableData {
         [Parameter(Mandatory = $true)]
         [string]$ProfileDir,
         [Parameter(Mandatory = $true)]
-        [string]$RoamingAppData,
-        [Parameter(Mandatory = $true)]
-        [string]$ExtensionsPathPattern
+        [string]$RoamingAppData
     )
     if (-not $AppDir) { $AppDir = $dir }
     if (-not $Version) { $Version = $version }
@@ -919,11 +948,19 @@ function Initialize-VscodePortableData {
         Copy-Item $RoamingAppData $userDataDst -Recurse -Force
     }
 
-    $extensionsFile = Join-Path $extDst 'extensions.json'
-    if (Test-Path $extensionsFile) {
-        info 'Adjusting path in extensions.json ...'
-        (Get-Content $extensionsFile -Raw) -replace $ExtensionsPathPattern, $Version |
-            Set-Content -Path $extensionsFile -NoNewline
+    $versionedFiles = @(
+        (Join-Path $extDst 'extensions.json')
+        (Join-Path $dataDir 'user-data\languagepacks.json')
+    )
+    $clpDir = Join-Path $dataDir 'user-data\clp'
+    if (Test-Path -LiteralPath $clpDir) {
+        $versionedFiles += @(Get-ChildItem -LiteralPath $clpDir -Filter 'tcf.json' -Recurse -File -ErrorAction SilentlyContinue |
+                ForEach-Object { $_.FullName })
+    }
+    foreach ($versionedFile in $versionedFiles) {
+        if (Update-VscodeVersionedPaths -FilePath $versionedFile -AppDir $AppDir -Version $Version) {
+            info "[Portable Mode] Updated versioned paths in $([System.IO.Path]::GetFileName($versionedFile)) ..."
+        }
     }
 
     $productPath = Join-Path $AppDir 'resources\app\product.json'
