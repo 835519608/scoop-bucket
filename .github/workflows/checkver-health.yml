@@ -39,7 +39,7 @@ jobs:
           $out = & $checkver -Dir $bucketDir 2>&1 | Out-String
           Write-Host $out
 
-          $lines = $out -split "\r?\n"
+          $lines = $out -split '\r?\n'
           $bad = @($lines | Where-Object {
               $_ -match '^\s*[\w.-]+:\s+' -and
               $_ -match "couldn't|invalid version|Permanent Redirect|Exception|is not valid|error"
