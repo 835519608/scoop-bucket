@@ -36,7 +36,8 @@ jobs:
           $ErrorActionPreference = 'Continue'
           $checkver = Join-Path $env:GITHUB_WORKSPACE 'scoop-src\bin\checkver.ps1'
           $bucketDir = Join-Path $env:GITHUB_WORKSPACE 'bucket'
-          $out = & $checkver -Dir $bucketDir 2>&1 | Out-String
+          # checkver.ps1 全部用 Write-Host 输出（信息流 6），须合并所有流才能捕获
+          $out = & $checkver -Dir $bucketDir *>&1 | Out-String
           Write-Host $out
 
           $lines = $out -split '\r?\n'
@@ -60,7 +61,6 @@ jobs:
           $behind = @($behind | Where-Object { $exceptions -notcontains $_.app })
 
           Write-Output "Checkver Health: failed=$($bad.Count), behind=$($behind.Count), lines=$($lines.Count)"
-          $lines | Where-Object { $_ -match 'autoupdate available' } | Select-Object -First 2 | ForEach-Object { Write-Output ("DBG=[" + $_.Replace("`r",'<CR>') + "] len=" + $_.Length) }
           $summary = @('## Checkver Health', '', "检测失败: $($bad.Count) · 落后待更新: $($behind.Count)", '', '```text', $out.Trim(), '```')
           Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value ($summary -join "`n")
 
