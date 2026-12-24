@@ -60,10 +60,6 @@ if (($hookLeaf -in $installPhases) -and $persistMappings -and $persistMappings.C
     Install-PersistDataLinks -Mappings $persistMappings -Log:$true
 }
 
-if (($hookLeaf -in $installPhases) -and $updaterPatterns -and $updaterPatterns.Count -gt 0) {
-    Disable-AppBuiltInUpdater -Patterns $updaterPatterns -Log:$true
-}
-
 # post_uninstall：先拆联接再跑脚本（如 uuyc 清残留实目录）。
 # pre_uninstall / uninstall：先跑脚本再拆（如 arke 卸载时仍需读 AppData 联接）。
 $uninstallPersistBeforeScript = ($hookLeaf -eq 'post_uninstall')
@@ -81,6 +77,11 @@ elseif ($hookRelWin -notmatch '(?i)^hooks\\_shared\\') {
 
 if ((-not $uninstallPersistBeforeScript) -and ($hookLeaf -in $uninstallPhases) -and $persistMappings -and $persistMappings.Count -gt 0) {
     Uninstall-PersistDataLinks -Mappings $persistMappings -Log:$true
+}
+
+# 安装器类 app 的文件在专属 install.ps1 执行后才解包出来，故隔离必须在脚本之后
+if (($hookLeaf -in $installPhases) -and $updaterPatterns -and $updaterPatterns.Count -gt 0) {
+    Disable-AppBuiltInUpdater -Patterns $updaterPatterns -Log:$true
 }
 
 if ($hookLeaf -in $shortcutPhases) {
