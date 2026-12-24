@@ -1075,7 +1075,7 @@ function Uninstall-PersistDataLinks {
 
 #endregion
 
-#region 内置更新器隔离（移动而非删除，保留相对路径以便回滚）
+#region 内置更新器禁用（移动隔离 / 拒绝执行，均可回滚）
 
 function Disable-AppBuiltInUpdater {
     <#
@@ -1120,6 +1120,55 @@ function Disable-AppBuiltInUpdater {
             } else {
                 Move-Item -LiteralPath $item.FullName -Destination $dest -Force -ErrorAction SilentlyContinue
                 if ($Log) { info "[updater] ${AppName}: quarantined $rel" }
+            }
+        }
+    }
+}
+
+function Deny-AppUpdaterExecution {
+    <#
+    .SYNOPSIS
+      保留更新器文件，仅对其追加 Everyone 拒绝执行 ACL，阻止厂商自行更新。
+      适用于把更新器当作启动必需文件（移走会让主程序报「运行文件丢失」）的应用，如 uu。
+      不改文件字节与数字签名，回滚：icacls <file> /remove:d *S-1-1-0
+    #>
+    param (
+        [Parameter(Mandatory = $true)]
+        [string[]]$Patterns,
+        [string]$AppName,
+        [string]$AppDir,
+        [switch]$Log
+    )
+    if (-not $AppName) { $AppName = $app }
+    if (-not $AppDir) { $AppDir = $dir }
+    if (-not $AppName -or -not $AppDir) { return }
+    if (-not (Get-Command -Name info -ErrorAction SilentlyContinue)) {
+        function local:info([string]$msg) { Write-Host "INFO  $msg" -ForegroundColor DarkGray }
+    }
+    if (-not (Get-Command -Name warn -ErrorAction SilentlyContinue)) {
+        function local:warn([string]$msg) { Write-Host "WARN  $msg" -ForegroundColor DarkYellow }
+    }
+
+    $sid = [System.Security.Principal.SecurityIdentifier]::new('S-1-1-0')
+    $rule = [System.Security.AccessControl.FileSystemAccessRule]::new(
+        $sid,
+        [System.Security.AccessControl.FileSystemRights]::ExecuteFile,
+        [System.Security.AccessControl.AccessControlType]::Deny
+    )
+    $baseLen = $AppDir.TrimEnd('\').Length
+
+    foreach ($pat in $Patterns) {
+        $fullPattern = Join-Path $AppDir $pat
+        foreach ($item in @(Get-Item -Path $fullPattern -Force -ErrorAction SilentlyContinue | Where-Object { -not $_.PSIsContainer })) {
+            if (-not (Test-RealPath -Path $item.FullName)) { continue }
+            $rel = $item.FullName.Substring($baseLen).TrimStart('\')
+            try {
+                $acl = Get-Acl -LiteralPath $item.FullName
+                $acl.AddAccessRule($rule)
+                Set-Acl -LiteralPath $item.FullName -AclObject $acl -ErrorAction Stop
+                if ($Log) { info "[updater] ${AppName}: denied execute on $rel" }
+            } catch {
+                warn "[updater] ${AppName}: failed to deny execute on ${rel}: $($_.Exception.Message)"
             }
         }
     }

@@ -1,4 +1,4 @@
-# Scoop also runs pre_uninstall on `scoop update`; only real uninstall cleans registrations.
+﻿# Scoop also runs pre_uninstall on `scoop update`; only real uninstall cleans registrations.
 # 停进程由 hooks/winshun/persist.ps1 + hook.ps1 处理。
 if ($cmd -eq 'uninstall') {
     $exe = Join-Path $dir 'WinShun.exe'

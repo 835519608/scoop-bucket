@@ -1,4 +1,4 @@
-# Inno Setup 6.7 的 {code:...} 动态常量在 innounp 2.72 中不会被求值，解包后部分文件名
+﻿# Inno Setup 6.7 的 {code:...} 动态常量在 innounp 2.72 中不会被求值，解包后部分文件名
 # 仍是 {code_GetExeBasename} / {code_GetBinDirApplication*Filename} 等占位符。
 # 必须在 create_shims / create_startmenu_shortcuts 之前还原真实文件名（故放在 pre_install）。
 $renames = @(

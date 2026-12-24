@@ -1,4 +1,4 @@
-if (-not (Test-AdminElevationOrWarn 'uu 卸载清理需要管理员权限，已跳过特权清理。')) { return }
+﻿if (-not (Test-AdminElevationOrWarn 'uu 卸载清理需要管理员权限，已跳过特权清理。')) { return }
 
 $uninstaller = Join-Path $dir 'uninstall.exe'
 if (Test-Path -LiteralPath $uninstaller) {

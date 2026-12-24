@@ -1,4 +1,4 @@
-if (-not (Test-AdminElevationOrWarn 'uuyc 卸载后清理需要管理员权限，已跳过特权清理。')) { return }
+﻿if (-not (Test-AdminElevationOrWarn 'uuyc 卸载后清理需要管理员权限，已跳过特权清理。')) { return }
 
 Remove-Item 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\GameViewer' -Force -Recurse -ErrorAction SilentlyContinue | Out-Null
 Remove-Item 'HKCU:\Software\Netease\GameViewer' -Force -Recurse -ErrorAction SilentlyContinue | Out-Null

@@ -1,4 +1,4 @@
-# WorkBuddy 5.12+ versioned layout helpers (stub + versions\<ver>\WorkBuddy-app.exe)
+﻿# WorkBuddy 5.12+ versioned layout helpers (stub + versions\<ver>\WorkBuddy-app.exe)
 
 $script:WorkBuddyUpdateServiceName = 'WorkBuddyUpdateService'
 

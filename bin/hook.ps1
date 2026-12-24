@@ -8,6 +8,7 @@
 #   $vendorShortcutExtraNames   — Clear-CurrentAppVendorShortcuts -ExtraNames
 #   $stopProcessNames           — 卸载阶段 Stop-ScoopAppProcesses（支持 Get-Process 通配）
 #   $updaterPatterns            — 安装阶段 Disable-AppBuiltInUpdater（相对 $dir，支持通配，移动到 persist 可回滚）
+#   $updaterDenyExecPatterns    — 安装阶段 Deny-AppUpdaterExecution（保留文件仅拒绝执行，适用于必需更新器如 uu）
 
 param (
     [Parameter(Mandatory = $true, Position = 0)]
@@ -44,6 +45,7 @@ $persistMappings = $null
 $vendorShortcutExtraNames = @()
 $stopProcessNames = @()
 $updaterPatterns = @()
+$updaterDenyExecPatterns = @()
 
 if ($hookApp) {
     $persistFile = Join-Path $bucketRoot "hooks\$hookApp\persist.ps1"
@@ -79,9 +81,12 @@ if ((-not $uninstallPersistBeforeScript) -and ($hookLeaf -in $uninstallPhases) -
     Uninstall-PersistDataLinks -Mappings $persistMappings -Log:$true
 }
 
-# 安装器类 app 的文件在专属 install.ps1 执行后才解包出来，故隔离必须在脚本之后
+# 安装器类 app 的文件在专属 install.ps1 执行后才解包出来，故禁用必须在脚本之后
 if (($hookLeaf -in $installPhases) -and $updaterPatterns -and $updaterPatterns.Count -gt 0) {
     Disable-AppBuiltInUpdater -Patterns $updaterPatterns -Log:$true
+}
+if (($hookLeaf -in $installPhases) -and $updaterDenyExecPatterns -and $updaterDenyExecPatterns.Count -gt 0) {
+    Deny-AppUpdaterExecution -Patterns $updaterDenyExecPatterns -Log:$true
 }
 
 if ($hookLeaf -in $shortcutPhases) {
