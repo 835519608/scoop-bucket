@@ -67,7 +67,8 @@ jobs:
           Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value ($summary -join "`n")
 
           function Get-IssueByTitle([string]$title) {
-              $list = gh issue list --state open --search "$title in:title" --json number,title,body | ConvertFrom-Json
+              # 标题含括号等符号时 GitHub --search 匹配失败，改为本地精确匹配
+              $list = gh issue list --state open --limit 100 --json number,title,body | ConvertFrom-Json
               return ($list | Where-Object { $_.title -eq $title } | Select-Object -First 1)
           }
 
