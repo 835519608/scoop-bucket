@@ -1096,6 +1096,9 @@ function Disable-AppBuiltInUpdater {
     if (-not $AppDir) { $AppDir = $dir }
     if (-not $PersistDir) { $PersistDir = $persist_dir }
     if (-not $AppName -or -not $AppDir -or -not $PersistDir) { return }
+    if (-not (Get-Command -Name info -ErrorAction SilentlyContinue)) {
+        function local:info([string]$msg) { Write-Host "INFO  $msg" -ForegroundColor DarkGray }
+    }
 
     $quarantineRoot = Join-Path $PersistDir '_disabled_updaters'
     $baseLen = $AppDir.TrimEnd('\').Length
