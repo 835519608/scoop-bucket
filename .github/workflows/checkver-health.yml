@@ -109,13 +109,19 @@ jobs:
           }
 
           $stateJson = $newState | ConvertTo-Json -Compress
-          if ($staleRows.Count -gt 0) {
+          if ($behind.Count -gt 0) {
+              # 首次发现即创建/更新 issue 保存状态，否则首日 days=0 不会落盘，后续永远无法累计
+              if ($staleRows.Count -gt 0) {
+                  $intro = "以下应用已被 checkver 发现新版本，但 Excavator 超过 $thresholdDays 天仍未落地更新（可能 autoupdate URL/hash 失败），请检查对应 manifest："
+                  $table = "| 应用 | manifest 版本 | 最新版本 | 首次发现 | 持续 |`n|------|---------------|----------|----------|------|`n$($staleRows -join "`n")"
+              } else {
+                  $intro = "以下应用刚被 checkver 发现新版本，已开始持续跟踪（连续 $thresholdDays 天仍未落地更新会在此告警）："
+                  $table = ($behind | ForEach-Object { "- $($_.app): $($_.scoop) → $($_.latest)" }) -join "`n"
+              }
               $body = @"
-          以下应用已被 checkver 发现新版本，但 Excavator 超过 $thresholdDays 天仍未落地更新（可能 autoupdate URL/hash 失败），请检查对应 manifest：
+          $intro
 
-          | 应用 | manifest 版本 | 最新版本 | 首次发现 | 持续 |
-          |------|---------------|----------|----------|------|
-          $($staleRows -join "`n")
+          $table
 
           <!--state:$stateJson-->
           "@
