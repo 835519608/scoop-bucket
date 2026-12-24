@@ -36,8 +36,10 @@ jobs:
           $ErrorActionPreference = 'Continue'
           $checkver = Join-Path $env:GITHUB_WORKSPACE 'scoop-src\bin\checkver.ps1'
           $bucketDir = Join-Path $env:GITHUB_WORKSPACE 'bucket'
-          # checkver.ps1 全部用 Write-Host 输出（信息流 6），须合并所有流才能捕获
-          $out = & $checkver -Dir $bucketDir *>&1 | Out-String
+          # checkver.ps1 全部用 Write-Host（-NoNewline 拼接）输出，子进程重定向才能原样保留行
+          $checkverOut = Join-Path $env:RUNNER_TEMP 'checkver.out.txt'
+          & pwsh -NoProfile -File $checkver -Dir $bucketDir *> $checkverOut
+          $out = Get-Content -LiteralPath $checkverOut -Raw
           Write-Host $out
 
           $lines = $out -split '\r?\n'
