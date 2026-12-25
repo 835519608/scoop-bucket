@@ -1,11 +1,11 @@
 {
-    "version": "0.4.89",
+    "version": "0.4.90",
     "description": "多编码代理协作中心（CLI + Web UI）",
     "homepage": "https://github.com/ChesterRa/cccc",
     "license": "Apache-2.0",
-    "url": "https://github.com/ChesterRa/cccc/releases/download/v0.4.89/cccc-v0.4.89-x86_64-pc-windows-msvc.zip",
-    "hash": "3ba7797b3abc1b804d8fd05e722099a6f411799f58aee3cf53c0decbb83c759f",
-    "extract_dir": "cccc-v0.4.89-x86_64-pc-windows-msvc",
+    "url": "https://github.com/ChesterRa/cccc/releases/download/v0.4.90/cccc-v0.4.90-x86_64-pc-windows-msvc.zip",
+    "hash": "60f7691ae21dec15c157abb235a6cebc8b12b5c67898e8b0d40ec8b8cbcfa667",
+    "extract_dir": "cccc-v0.4.90-x86_64-pc-windows-msvc",
     "bin": [
         [
             "cccc.exe",
