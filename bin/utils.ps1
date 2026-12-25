@@ -883,7 +883,7 @@ function Repair-ScoopScheduledTaskAction {
 
 #endregion
 
-#region VS Code 系 portable（cursor / codebuddy 等共用）
+#region VS Code 系 portable（grokbuild / codebuddy 等共用）
 
 function Update-VscodeVersionedPaths {
     param (
@@ -905,7 +905,12 @@ function Update-VscodeVersionedPaths {
     # 持久化 JSON 中保存的是绝对路径（含旧版本目录）。升级后旧目录被删除，
     # 需把 apps\<app>\<旧版本>\ 下的 data\extensions 与 resources\app 路径刷新到当前版本。
     $sep = '(?:\\\\|/)'
-    $pattern = '(?i)(' + [regex]::Escape($installFolder) + $sep + ')(?!' +
+    $folderPattern = [regex]::Escape($installFolder)
+    if ($installFolder -ieq 'grokbuild') {
+        # 兼容从旧 cursor 应用名迁移过来的持久化路径
+        $folderPattern = '(?:' + $folderPattern + '|cursor)'
+    }
+    $pattern = '(?i)(' + $folderPattern + $sep + ')(?!' +
         [regex]::Escape($targetVersion) + $sep + ')[^\\/"\r\n]+(' + $sep +
         '(?:data' + $sep + 'extensions|resources' + $sep + 'app)' + $sep + ')'
     $text = [System.IO.File]::ReadAllText($FilePath)
@@ -927,6 +932,25 @@ function Initialize-VscodePortableData {
     )
     if (-not $AppDir) { $AppDir = $dir }
     if (-not $Version) { $Version = $version }
+    if (-not $Version -and (Get-Variable -Name manifest -ErrorAction SilentlyContinue)) {
+        $Version = $manifest.version
+    }
+    if (-not $Version -and $AppDir) {
+        # Scoop hook 上下文中可能没有 $version：post_install 的 $dir 常为 current 联接，
+        # 需先解析其目标，再取版本目录名（apps\<app>\<version>）。
+        $appItem = Get-Item -LiteralPath $AppDir -Force -ErrorAction SilentlyContinue
+        $versionPath = $AppDir
+        if ($appItem -and $appItem.LinkType -and $appItem.Target) {
+            $versionPath = @($appItem.Target)[0]
+        }
+        else {
+            $versionPath = (Resolve-Path -LiteralPath $AppDir -ErrorAction SilentlyContinue).Path
+        }
+        if ($versionPath) {
+            $dirLeaf = Split-Path -Path $versionPath -Leaf
+            if ($dirLeaf -and $dirLeaf -ne 'current') { $Version = $dirLeaf }
+        }
+    }
 
     Remove-NsisExtractCrumbs -Path $AppDir
 
@@ -958,6 +982,10 @@ function Initialize-VscodePortableData {
                 ForEach-Object { $_.FullName })
     }
     foreach ($versionedFile in $versionedFiles) {
+        if (-not $Version) {
+            warn '[Portable Mode] Cannot determine version for versioned path refresh; skipped.'
+            break
+        }
         if (Update-VscodeVersionedPaths -FilePath $versionedFile -AppDir $AppDir -Version $Version) {
             info "[Portable Mode] Updated versioned paths in $([System.IO.Path]::GetFileName($versionedFile)) ..."
         }

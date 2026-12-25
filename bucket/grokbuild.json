@@ -20,6 +20,10 @@
     "extract_dir": "{code_GetDestDir}",
     "bin": [
         [
+            "resources\\app\\bin\\grok-build.cmd",
+            "grok-build"
+        ],
+        [
             "resources\\app\\bin\\cursor.cmd",
             "cursor"
         ]
@@ -31,15 +35,16 @@
         ]
     ],
     "persist": "data",
-    "notes": "persist\\data；%APPDATA%\\Cursor、%USERPROFILE%\\.cursor → persist（磁盘路径仍为 Cursor）。",
-    "post_install": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/cursor/post_install.ps1'",
+    "notes": "persist\\data；%APPDATA%\\Cursor、%USERPROFILE%\\.cursor → persist（官方安装包内部 exe/数据目录仍为 Cursor，仅品牌与 CLI 更名）。",
+    "pre_install": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/grokbuild/pre_install.ps1'",
+    "post_install": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/grokbuild/post_install.ps1'",
     "pre_uninstall": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/_shared/pre_uninstall.ps1'",
     "checkver": {
         "url": "https://cursor.com/api/download?platform=win32-x64-user&releaseTrack=stable",
         "script": [
             "$x64 = Invoke-RestMethod 'https://cursor.com/api/download?platform=win32-x64-user&releaseTrack=stable' -TimeoutSec 30",
             "$arm64 = Invoke-RestMethod 'https://cursor.com/api/download?platform=win32-arm64-user&releaseTrack=stable' -TimeoutSec 30",
-            "if (-not $x64.version -or -not $x64.downloadUrl -or -not $arm64.downloadUrl) { throw 'cursor: download API missing version/downloadUrl' }",
+            "if (-not $x64.version -or -not $x64.downloadUrl -or -not $arm64.downloadUrl) { throw 'grokbuild: download API missing version/downloadUrl' }",
             "\"$($x64.version)=====$($x64.downloadUrl)=====$($arm64.downloadUrl)\""
         ],
         "regex": "(?<version>[\\d.]+)=====(?<x64>.*?)=====(?<arm64>.*)"

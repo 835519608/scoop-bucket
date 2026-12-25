@@ -30,10 +30,10 @@ Steam 需要写入 HKLM\SOFTWARE\WOW6432Node\Valve\Steam（InstallPath + Users �
     }
 
     $users = New-Object System.Security.Principal.NTAccount('BUILTIN', 'Users')
-    $fullRule = New-Object System.Security.AccessControl.RegistryAccessRule(
+    $fullRule = New-Object System.Security.AccessControl.RegistryAccessRule -ArgumentList @(
         $users,
         [System.Security.AccessControl.RegistryRights]::FullControl,
-        [System.Security.AccessControl.InheritanceFlags]::ContainerInherit -bor [System.Security.AccessControl.InheritanceFlags]::ObjectInherit,
+        ([System.Security.AccessControl.InheritanceFlags]::ContainerInherit -bor [System.Security.AccessControl.InheritanceFlags]::ObjectInherit),
         [System.Security.AccessControl.PropagationFlags]::None,
         [System.Security.AccessControl.AccessControlType]::Allow
     )

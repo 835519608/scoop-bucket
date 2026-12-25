@@ -1,5 +1,5 @@
 {
-    "version": "nightly",
+    "version": "1769731672",
     "description": "Steam（安装需管理员）",
     "homepage": "https://store.steampowered.com/",
     "license": {
@@ -7,6 +7,7 @@
         "url": "https://store.steampowered.com/legal/"
     },
     "url": "https://steamcdn-a.akamaihd.net/client/installer/SteamSetup.exe#/dl.7z",
+    "hash": "7d3654531c32d941b8cae81c4137fc542172bfa9635f169cb392f245a0a12bcb",
     "pre_install": "Remove-Item \"$dir\\`$PLUGINSDIR\" -Force -Recurse -ErrorAction SilentlyContinue",
     "post_install": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/steam/post_install.ps1'",
     "pre_uninstall": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/_shared/pre_uninstall.ps1'",
@@ -27,5 +28,15 @@
         "steamapps",
         "userdata"
     ],
-    "notes": "persist：config / skins / steamapps / userdata；%LOCALAPPDATA%\\Steam → persist/LocalAppData。"
+    "notes": "persist：config / skins / steamapps / userdata；%LOCALAPPDATA%\\Steam → persist/LocalAppData。版本号取自官方客户端 manifest（steam_client_win32）；从旧 nightly 版本切换需执行一次 `scoop update steam --force`（Scoop 视 nightly 高于数字版本）。",
+    "checkver": {
+        "url": "https://steamcdn-a.akamaihd.net/client/steam_client_win32",
+        "regex": "\"version\"\\s+\"(?<version>\\d+)\""
+    },
+    "autoupdate": {
+        "url": "https://steamcdn-a.akamaihd.net/client/installer/SteamSetup.exe#/dl.7z",
+        "hash": {
+            "mode": "download"
+        }
+    }
 }
