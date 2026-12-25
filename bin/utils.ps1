@@ -2,15 +2,16 @@
 #
 # 对外 API:
 #   Install-PersistDataLinks / Uninstall-PersistDataLinks / Ensure-FolderExists
-#   Test-RealPath / Test-RealDirectory / Initialize-VscodePortableData
+#   Test-RealPath / Test-RealDirectory / Resolve-ScoopLinkTarget / Initialize-VscodePortableData
 #   Remove-NsisExtractCrumbs / Remove-VendorShortcuts / Remove-DesktopShortcuts
 #   Clear-CurrentAppVendorShortcuts / Set-ShortcutAppUserModelId
+#   Ensure-ScoopRegKey / Set-ScoopRegString / Set-ScoopRegDefault
 #   Install-MetaTraderPortable / Install-MetaTraderLaunchers
 #   Test-AdminElevation / Assert-AdminElevation / Test-AdminElevationOrWarn
-#   Stop-ScoopAppProcesses / Stop-ScoopService / Start-ScoopService
+#   Stop-ScoopAppProcesses / Stop-ScoopAppProcessesUnderPath / Stop-ScoopService / Start-ScoopService
 #   Remove-ScoopService / Set-ScoopServiceBinPath
 #   Clear-ScoopAppCompatRunAsAdmin / Repair-ScoopHkcuRunPath / Repair-ScoopScheduledTaskAction
-#   Disable-AppBuiltInUpdater
+#   Update-VscodeVersionedPaths / Disable-AppBuiltInUpdater / Deny-AppUpdaterExecution
 #
 # Mapping: Label, Source, Target, EnsureTarget（可选）
 # 联接规则统一：源若已是 Junction 则跳过迁移，只重建联接；实目录则先迁入 persist 再联接。
@@ -32,6 +33,20 @@ function Test-RealDirectory {
     return [bool]((Get-Item -LiteralPath $Path -Force).PSIsContainer)
 }
 
+function Resolve-ScoopLinkTarget {
+    <#
+    .SYNOPSIS
+      把 Scoop current 联接/符号链接解析到真实目录；非链接时返回解析后的原路径。
+    #>
+    param ([Parameter(Mandatory = $true)][string]$Path)
+    $item = Get-Item -LiteralPath $Path -Force -ErrorAction SilentlyContinue
+    if ($item -and $item.LinkType -and $item.Target) {
+        $target = @($item.Target)[0]
+        if ($target) { return [string]$target }
+    }
+    return [string]((Resolve-Path -LiteralPath $Path -ErrorAction SilentlyContinue).Path)
+}
+
 #endregion
 
 #region 底层：目录联接
@@ -43,18 +58,18 @@ function Remove-DirectoryLink {
         [switch]$Log
     )
     if (-not (Test-Path $LinkPath)) { return }
-    $item = Get-Item -Path $LinkPath -Force -ErrorAction SilentlyContinue
+    $item = Get-Item -LiteralPath $LinkPath -Force -ErrorAction SilentlyContinue
     if ($item -and $item.LinkType) {
-        # 用 .NET 删除 reparse point 本身（不跟随到目标，不受安全删除/回收站策略影响）
+        # 直接删除 reparse point 本身（不跟随到目标，不受安全删除/回收站策略影响）
         try {
             if (($item.Attributes -band [System.IO.FileAttributes]::ReadOnly) -ne 0) {
                 $item.Attributes = $item.Attributes -bxor [System.IO.FileAttributes]::ReadOnly
             }
-            [System.IO.Directory]::Delete($LinkPath, $false)
+            $item.Delete()
+            if ($Log) { info "[scoop-bucket] Removed $($item.LinkType): $LinkPath" }
         } catch {
-            Remove-Item -LiteralPath $LinkPath -Force -ErrorAction SilentlyContinue
+            Write-Warning "[scoop-bucket] Failed to remove link: $LinkPath ($($_.Exception.Message))"
         }
-        if ($Log) { info "[scoop-bucket] Removed $($item.LinkType): $LinkPath" }
         return
     }
     Remove-Item -Path $LinkPath -Force -Recurse -ErrorAction SilentlyContinue
@@ -68,12 +83,10 @@ function New-DirectoryLink {
         [string]$TargetPath
     )
     New-Item -Path $TargetPath -ItemType Directory -Force -ErrorAction SilentlyContinue | Out-Null
-    if (Test-Path $LinkPath) {
-        $existing = Get-Item -Path $LinkPath -Force -ErrorAction SilentlyContinue
-        if ($existing.LinkType) {
-            try { $existing.Delete() } catch {
-                Remove-DirectoryLink -LinkPath $LinkPath
-            }
+    if (Test-Path -LiteralPath $LinkPath) {
+        $existing = Get-Item -LiteralPath $LinkPath -Force -ErrorAction SilentlyContinue
+        if ($existing -and $existing.LinkType) {
+            try { $existing.Delete() } catch { Remove-DirectoryLink -LinkPath $LinkPath }
         }
         else {
             Remove-Item -Path $LinkPath -Force -Recurse -ErrorAction SilentlyContinue
@@ -638,6 +651,22 @@ function Stop-ScoopAppProcesses {
         Stop-Process -Force -ErrorAction SilentlyContinue
 }
 
+function Stop-ScoopAppProcessesUnderPath {
+    <#
+    .SYNOPSIS
+      结束可执行文件位于指定目录树下的进程（覆盖安装器生成的辅助进程）。
+    #>
+    param ([Parameter(Mandatory = $true)][string]$Root)
+    if (-not $Root -or -not (Test-Path -LiteralPath $Root)) { return }
+    $prefix = $Root.TrimEnd('\') + '\'
+    Get-Process -ErrorAction SilentlyContinue | Where-Object {
+        try { $_.Path -and $_.Path.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase) } catch { $false }
+    } | ForEach-Object {
+        Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue
+    }
+    Start-Sleep -Seconds 1
+}
+
 function Stop-ScoopService {
     <#
     .SYNOPSIS
@@ -845,6 +874,38 @@ function Repair-ScoopHkcuRunPath {
     return $true
 }
 
+function Ensure-ScoopRegKey {
+    param ([Parameter(Mandatory = $true)][string]$Path)
+    if (-not (Test-Path -LiteralPath $Path)) { New-Item -Path $Path -Force | Out-Null }
+    return $Path
+}
+
+function Set-ScoopRegString {
+    <#
+    .SYNOPSIS
+      写注册表字符串值；键不存在时自动创建。
+    #>
+    param (
+        [Parameter(Mandatory = $true)][string]$Path,
+        [Parameter(Mandatory = $true)][string]$Name,
+        [AllowEmptyString()][string]$Value
+    )
+    [void](Ensure-ScoopRegKey -Path $Path)
+    New-ItemProperty -LiteralPath $Path -Name $Name -Value $Value -PropertyType String -Force | Out-Null
+}
+
+function Set-ScoopRegDefault {
+    <#
+    .SYNOPSIS
+      写注册表键的 (Default) 值；键不存在时自动创建。
+    #>
+    param (
+        [Parameter(Mandatory = $true)][string]$Path,
+        [AllowEmptyString()][string]$Value
+    )
+    Set-Item -LiteralPath (Ensure-ScoopRegKey -Path $Path) -Value $Value
+}
+
 function Repair-ScoopScheduledTaskAction {
     <#
     .SYNOPSIS
@@ -926,25 +987,10 @@ function Initialize-VscodePortableData {
         [string]$RoamingAppData
     )
     if (-not $AppDir) { $AppDir = $dir }
-    if (-not $Version) { $Version = $version }
-    if (-not $Version -and (Get-Variable -Name manifest -ErrorAction SilentlyContinue)) {
-        $Version = $manifest.version
-    }
     if (-not $Version -and $AppDir) {
-        # Scoop hook 上下文中可能没有 $version：post_install 的 $dir 常为 current 联接，
-        # 需先解析其目标，再取版本目录名（apps\<app>\<version>）。
-        $appItem = Get-Item -LiteralPath $AppDir -Force -ErrorAction SilentlyContinue
-        $versionPath = $AppDir
-        if ($appItem -and $appItem.LinkType -and $appItem.Target) {
-            $versionPath = @($appItem.Target)[0]
-        }
-        else {
-            $versionPath = (Resolve-Path -LiteralPath $AppDir -ErrorAction SilentlyContinue).Path
-        }
-        if ($versionPath) {
-            $dirLeaf = Split-Path -Path $versionPath -Leaf
-            if ($dirLeaf -and $dirLeaf -ne 'current') { $Version = $dirLeaf }
-        }
+        # Scoop hook 上下文没有 $version 且 $dir 常为 current 联接；从真实版本目录名推导
+        $dirLeaf = Split-Path -Path (Resolve-ScoopLinkTarget -Path $AppDir) -Leaf
+        if ($dirLeaf -and $dirLeaf -ne 'current') { $Version = $dirLeaf }
     }
 
     Remove-NsisExtractCrumbs -Path $AppDir
@@ -1031,19 +1077,13 @@ function Expand-MappingPath {
     if ($Path -match '^UserProfile/(.+)$') {
         return (Join-Path $env:USERPROFILE $matches[1])
     }
-    if ($Path -match '^\$persist_dir(?<rest>[/\\].*)?$') {
+    if ($Path -match '^\$(?<base>persist_dir|dir)(?<rest>[/\\].*)?$') {
+        $baseDir = if ($matches['base'] -eq 'persist_dir') { $PersistDir } else { $AppDir }
         $suffix = $matches['rest']
         if ($suffix) {
             $suffix = ($suffix -replace '^[/\\]+', '') -replace '/', '\'
         }
-        return (Join-Path $PersistDir $suffix)
-    }
-    if ($Path -match '^\$dir(?<rest>[/\\].*)?$') {
-        $suffix = $matches['rest']
-        if ($suffix) {
-            $suffix = ($suffix -replace '^[/\\]+', '') -replace '/', '\'
-        }
-        return (Join-Path $AppDir $suffix)
+        return (Join-Path $baseDir $suffix)
     }
     return ($ExecutionContext.InvokeCommand.ExpandString($Path))
 }
@@ -1095,6 +1135,15 @@ function Set-PersistDataLinks {
 
         if ($mapping.EnsureTarget) {
             Ensure-FolderExists -Path $targetPath
+        }
+
+        # 已联到同一 persist 目标时无需重建 reparse point（避免 Windows 受限环境下删联接失败）
+        if (Test-Path -LiteralPath $sourcePath) {
+            $existing = Get-Item -LiteralPath $sourcePath -Force -ErrorAction SilentlyContinue
+            if ($existing -and $existing.LinkType -and
+                [string]::Equals((Resolve-ScoopLinkTarget -Path $sourcePath), $targetPath, [StringComparison]::OrdinalIgnoreCase)) {
+                continue
+            }
         }
 
         Move-FolderContentsToPersist -Source $sourcePath -Destination $targetPath

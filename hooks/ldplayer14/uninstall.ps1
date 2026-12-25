@@ -7,14 +7,7 @@ Remove-DirectoryLink -LinkPath (Join-Path $dir 'vms') -Log
 
 # 特殊停进程/服务；不使用官方 dnuninst.exe：实测 -silence 会卡在后台并残留服务与注册表
 [void](Stop-ScoopService -ServiceName 'LDPlayerSvr' -ProcessNames $stopProcessNames -WaitSeconds 10)
-if ($appRoot -and (Test-Path -LiteralPath $appRoot)) {
-    Get-Process -ErrorAction SilentlyContinue | Where-Object {
-        try { $_.Path -and ($_.Path -like "$appRoot\*") } catch { $false }
-    } | ForEach-Object {
-        Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue
-    }
-    Start-Sleep -Seconds 1
-}
+[void](Stop-ScoopAppProcessesUnderPath -Root $appRoot)
 
 # 多开器安装在 $dir 的同级目录（Scoop 应用目录内），不随版本目录自动删除
 $multiDir = Join-Path $appRoot 'ldmutiplayer'

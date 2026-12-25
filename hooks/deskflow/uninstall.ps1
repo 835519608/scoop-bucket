@@ -15,4 +15,4 @@ foreach ($code in $codes) {
     }
 }
 
-[void](Remove-ScoopService -ServiceName 'Deskflow' -ProcessNames @('deskflow', 'deskflow-core', 'deskflow-daemon') -Log)
+[void](Remove-ScoopService -ServiceName 'Deskflow' -ProcessNames $stopProcessNames -Log)

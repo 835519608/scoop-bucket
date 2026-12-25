@@ -10,15 +10,9 @@ Get-ChildItem $dir -Filter 'ToDesk_*.exe' -ErrorAction SilentlyContinue | ForEac
 Get-ChildItem $dir -Filter 'setup.7z' -ErrorAction SilentlyContinue | ForEach-Object { Remove-PathQuiet -Path $_.FullName }
 
 $configPersist = Join-Path $persist_dir 'config.ini'
-$legacyConfig = 'D:\Program\ToDesk\config.ini'
 if (-not (Test-Path -LiteralPath $configPersist) -or -not (Get-Item -LiteralPath $configPersist).Length) {
-    New-Item -ItemType Directory -Path $persist_dir -Force -ErrorAction SilentlyContinue | Out-Null
-    if (Test-Path -LiteralPath $legacyConfig) {
-        Copy-Item -LiteralPath $legacyConfig -Destination $configPersist -Force
-        info '[todesk] Migrated config.ini from D:\Program\ToDesk'
-    }
-    else {
-        @"
+    Ensure-FolderExists -Path $persist_dir
+    @"
 [ConfigInfo]
 passUpdate=0
 PrivateScreenLockScreen=0
@@ -35,5 +29,4 @@ isexpand=0
 UpdateTempPassDefault=1
 Version=$version
 "@ | Set-Content -Path $configPersist -Encoding UTF8
-    }
 }

@@ -2,15 +2,6 @@
 
 $script:WorkBuddyUpdateServiceName = 'WorkBuddyUpdateService'
 
-function Test-WorkBuddyVersionedLayout {
-    param ([Parameter(Mandatory = $true)][string]$InstallDir)
-    $versions = Join-Path $InstallDir 'versions'
-    if (-not (Test-Path -LiteralPath $versions)) { return $false }
-    return [bool](Get-ChildItem -LiteralPath $versions -Directory -ErrorAction SilentlyContinue |
-            Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName 'WorkBuddy-app.exe') } |
-            Select-Object -First 1)
-}
-
 function Get-WorkBuddyActiveVersionName {
     param ([Parameter(Mandatory = $true)][string]$InstallDir)
     $versions = Join-Path $InstallDir 'versions'
@@ -108,23 +99,6 @@ function Install-WorkBuddyUpdateService {
     return $running
 }
 
-function Get-WorkBuddyResolvedInstallDir {
-    <#
-    .SYNOPSIS
-      Resolve Scoop current Junction to the real version directory.
-      WorkBuddy 5.12 stub fails when launched via ...\current\WorkBuddy.exe; real path works.
-    #>
-    param ([Parameter(Mandatory = $true)][string]$InstallDir)
-
-    $item = Get-Item -LiteralPath $InstallDir -Force -ErrorAction Stop
-    if ($item.LinkType -and $item.Target) {
-        $t = $item.Target
-        if ($t -is [array]) { $t = $t[0] }
-        return [string]$t
-    }
-    return $item.FullName
-}
-
 function Install-WorkBuddyLauncher {
     <#
     .SYNOPSIS
@@ -188,18 +162,13 @@ function Initialize-WorkBuddyVersionedInstall {
         [switch]$Log
     )
 
-    if (-not (Test-WorkBuddyVersionedLayout -InstallDir $InstallDir)) {
-        if ($Log) { info '[workbuddy-cn] flat layout (pre-5.12); skip UpdateService/activation' }
-        return $false
-    }
-
     $active = Get-WorkBuddyActiveVersionName -InstallDir $InstallDir
     if (-not $active) {
-        throw 'workbuddy-cn: versioned layout found but WorkBuddy-app.exe missing under versions\'
+        throw 'workbuddy-cn: WorkBuddy-app.exe missing under versions\'
     }
 
     # activation.record must live beside the stub the OS actually executes (resolved dir)
-    $resolved = Get-WorkBuddyResolvedInstallDir -InstallDir $InstallDir
+    $resolved = Resolve-ScoopLinkTarget -Path $InstallDir
     Write-WorkBuddyActivationRecord -InstallDir $resolved -Log:$Log -ActiveVersion $active
     # Also keep a copy via current if different path string (usually same file through junction)
     if ((Join-Path $InstallDir 'activation.record') -ne (Join-Path $resolved 'activation.record')) {

@@ -4,38 +4,24 @@ $scope = if ($global) { 'HKLM:' } else { 'HKCU:' }
 $scheme = Join-Path $dir 'DingtalkScheme.exe'
 $launcher = Join-Path $dir 'DingTalkLauncher.exe'
 
-function Initialize-RegKey([string]$Path) {
-    if (-not (Test-Path -LiteralPath $Path)) { New-Item -Path $Path -Force | Out-Null }
-    $Path
-}
-
-function Set-RegDefault([string]$Path, [string]$Value) {
-    Set-Item -LiteralPath (Initialize-RegKey $Path) -Value $Value
-}
-
-function Set-RegString([string]$Path, [string]$Name, [string]$Value) {
-    $key = Initialize-RegKey $Path
-    New-ItemProperty -LiteralPath $key -Name $Name -Value $Value -PropertyType String -Force | Out-Null
-}
-
 $dingtalk = "$scope\SOFTWARE\Classes\dingtalk"
 $dingtalkscheme = "$scope\SOFTWARE\Classes\dingtalkscheme"
 $appPaths = "$scope\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\DingTalk.exe"
 $command = '"' + $scheme + '" %1'
 
-Set-RegDefault $dingtalk ''
-Set-RegString $dingtalk 'URL Protocol' ''
-Set-RegDefault "$dingtalk\Shell\Open\Command" $command
+Set-ScoopRegDefault -Path $dingtalk -Value ''
+Set-ScoopRegString -Path $dingtalk -Name 'URL Protocol' -Value ''
+Set-ScoopRegDefault -Path "$dingtalk\Shell\Open\Command" -Value $command
 
-Set-RegDefault $dingtalkscheme ''
-Set-RegString $dingtalkscheme 'URL Protocol' ''
-Set-RegDefault "$dingtalkscheme\Shell\Open\Command" $command
+Set-ScoopRegDefault -Path $dingtalkscheme -Value ''
+Set-ScoopRegString -Path $dingtalkscheme -Name 'URL Protocol' -Value ''
+Set-ScoopRegDefault -Path "$dingtalkscheme\Shell\Open\Command" -Value $command
 
-Set-RegDefault $appPaths $launcher
-Set-RegString $appPaths 'path' $dir
+Set-ScoopRegDefault -Path $appPaths -Value $launcher
+Set-ScoopRegString -Path $appPaths -Name 'path' -Value $dir
 
-$package = Initialize-RegKey 'HKCU:\SOFTWARE\DingTalk\Package'
+$package = Ensure-ScoopRegKey -Path 'HKCU:\SOFTWARE\DingTalk\Package'
 if ($null -eq (Get-ItemProperty -LiteralPath $package -Name 'auto_start' -ErrorAction SilentlyContinue).auto_start) {
     New-ItemProperty -LiteralPath $package -Name 'auto_start' -Value 0 -PropertyType DWord -Force | Out-Null
 }
-Set-RegString 'HKCU:\SOFTWARE\DingTalk\Scheme' 'DingTalk' $scheme
+Set-ScoopRegString -Path 'HKCU:\SOFTWARE\DingTalk\Scheme' -Name 'DingTalk' -Value $scheme
