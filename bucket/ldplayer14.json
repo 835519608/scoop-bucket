@@ -1,13 +1,13 @@
 {
-    "version": "14.1.0.3",
+    "version": "14.1.1.0",
     "description": "雷电模拟器 14（Android 模拟器，安装需管理员）",
     "homepage": "https://www.ldmnq.com/",
     "license": {
         "identifier": "Proprietary",
         "url": "https://www.ldmnq.com/"
     },
-    "url": "https://lddl01.ldmnq.com/download/leidian14/ldinst_14.1.0.3.0.exe",
-    "hash": "17b400773cc69295deb2585626abe402bce8998f3872f7ab9a41b07d08ce2fd6",
+    "url": "https://lddl01.ldmnq.com/download/leidian14/ldinst_14.1.1.0.exe",
+    "hash": "984c8622493cfba90a3d0c02bf12237b72b714f5ac1b86c5bf7ae18ebd759adc",
     "pre_install": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/ldplayer14/pre_install.ps1'",
     "installer": {
         "script": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/ldplayer14/install.ps1'"
@@ -17,9 +17,7 @@
     "uninstaller": {
         "script": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/ldplayer14/uninstall.ps1'"
     },
-    "persist": [
-        "vms"
-    ],
+    "persist": "vms",
     "bin": [
         [
             "dnplayer.exe",
