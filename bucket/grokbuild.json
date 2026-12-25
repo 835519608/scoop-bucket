@@ -22,10 +22,6 @@
         [
             "resources\\app\\bin\\grok-build.cmd",
             "grok-build"
-        ],
-        [
-            "resources\\app\\bin\\cursor.cmd",
-            "cursor"
         ]
     ],
     "shortcuts": [
@@ -35,8 +31,7 @@
         ]
     ],
     "persist": "data",
-    "notes": "persist\\data；%APPDATA%\\Cursor、%USERPROFILE%\\.cursor → persist（官方安装包内部 exe/数据目录仍为 Cursor，仅品牌与 CLI 更名）。",
-    "pre_install": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/grokbuild/pre_install.ps1'",
+    "notes": "persist\\data；%APPDATA%\\Cursor、%LOCALAPPDATA%\\Cursor、%USERPROFILE%\\.cursor → persist。",
     "post_install": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/grokbuild/post_install.ps1'",
     "pre_uninstall": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/_shared/pre_uninstall.ps1'",
     "checkver": {

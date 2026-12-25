@@ -905,12 +905,7 @@ function Update-VscodeVersionedPaths {
     # 持久化 JSON 中保存的是绝对路径（含旧版本目录）。升级后旧目录被删除，
     # 需把 apps\<app>\<旧版本>\ 下的 data\extensions 与 resources\app 路径刷新到当前版本。
     $sep = '(?:\\\\|/)'
-    $folderPattern = [regex]::Escape($installFolder)
-    if ($installFolder -ieq 'grokbuild') {
-        # 兼容从旧 cursor 应用名迁移过来的持久化路径
-        $folderPattern = '(?:' + $folderPattern + '|cursor)'
-    }
-    $pattern = '(?i)(' + $folderPattern + $sep + ')(?!' +
+    $pattern = '(?i)(' + [regex]::Escape($installFolder) + $sep + ')(?!' +
         [regex]::Escape($targetVersion) + $sep + ')[^\\/"\r\n]+(' + $sep +
         '(?:data' + $sep + 'extensions|resources' + $sep + 'app)' + $sep + ')'
     $text = [System.IO.File]::ReadAllText($FilePath)

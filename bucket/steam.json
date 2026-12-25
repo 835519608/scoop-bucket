@@ -28,7 +28,7 @@
         "steamapps",
         "userdata"
     ],
-    "notes": "persist：config / skins / steamapps / userdata；%LOCALAPPDATA%\\Steam → persist/LocalAppData。版本号取自官方客户端 manifest（steam_client_win32）；从旧 nightly 版本切换需执行一次 `scoop update steam --force`（Scoop 视 nightly 高于数字版本）。",
+    "notes": "persist：config / skins / steamapps / userdata；%LOCALAPPDATA%\\Steam → persist/LocalAppData。版本号取自官方客户端 manifest（steam_client_win32）。",
     "checkver": {
         "url": "https://steamcdn-a.akamaihd.net/client/steam_client_win32",
         "regex": "\"version\"\\s+\"(?<version>\\d+)\""
