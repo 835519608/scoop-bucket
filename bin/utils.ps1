@@ -1065,7 +1065,9 @@ function Move-FolderContentsToPersist {
     # 已是联接：内容已在 persist，勿再拷
     if (-not (Test-RealDirectory -Path $Source)) { return }
     Ensure-FolderExists -Path $Destination
-    Copy-Item -Path "$Source\*" -Destination $Destination -Force -Recurse -ErrorAction SilentlyContinue
+    foreach ($entry in (Get-ChildItem -LiteralPath $Source -Force -ErrorAction SilentlyContinue)) {
+        Copy-Item -LiteralPath $entry.FullName -Destination $Destination -Force -Recurse -ErrorAction SilentlyContinue
+    }
     Remove-Item -Path $Source -Force -Recurse -ErrorAction SilentlyContinue
 }
 
