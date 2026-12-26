@@ -1,7 +1,7 @@
 ﻿# scoop-bucket 公共 PowerShell 库（由 bin/hook.ps1 加载）
 #
 # 对外 API:
-#   Install-PersistDataLinks / Uninstall-PersistDataLinks / Ensure-FolderExists
+#   Install-PersistDataLinks / Uninstall-PersistDataLinks / Remove-ScoopPersistOriginals / Ensure-FolderExists
 #   Test-RealPath / Test-RealDirectory / Resolve-ScoopLinkTarget / Initialize-VscodePortableData
 #   Remove-NsisExtractCrumbs / Remove-VendorShortcuts / Remove-DesktopShortcuts
 #   Clear-CurrentAppVendorShortcuts / Set-ShortcutAppUserModelId
@@ -1157,6 +1157,40 @@ function Set-PersistDataLinks {
 #endregion
 
 #region 数据目录映射（对外）
+
+function Remove-ScoopPersistOriginals {
+    <#
+    .SYNOPSIS
+      清理 Scoop persist_data 生成的 <name>.original 冗余备份（含只读 Junction），
+      避免 scoop cleanup 删除旧版本目录时报 Access denied 并浪费空间。
+      备份内容来自新版本包内默认目录，用户数据始终在 persist 中，删除安全。
+    #>
+    param (
+        [Parameter(Mandatory = $true)][string]$AppDir,
+        [switch]$Log
+    )
+    if (-not (Test-Path -LiteralPath $AppDir)) { return }
+    Get-ChildItem -LiteralPath $AppDir -Force -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -like '*.original' } |
+        ForEach-Object {
+            if ($_.LinkType) {
+                try {
+                    if (($_.Attributes -band [System.IO.FileAttributes]::ReadOnly) -ne 0) {
+                        $_.Attributes = $_.Attributes -bxor [System.IO.FileAttributes]::ReadOnly
+                    }
+                    $_.Delete()
+                } catch {
+                    Remove-DirectoryLink -LinkPath $_.FullName
+                }
+            }
+            else {
+                Remove-Item -LiteralPath $_.FullName -Recurse -Force -ErrorAction SilentlyContinue
+            }
+            if ($Log -and -not (Test-Path -LiteralPath $_.FullName)) {
+                info "[scoop-bucket] removed persist backup: $($_.Name)"
+            }
+        }
+}
 
 function Install-PersistDataLinks {
     param (

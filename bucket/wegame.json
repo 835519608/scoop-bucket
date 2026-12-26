@@ -29,6 +29,7 @@
         "url": "https://pc.qq.com/detail/1/detail_23761.html",
         "regex": "最新(?<version>[\\d.]+)官方正式版WeGame"
     },
+    "post_install": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/_shared/post_install.ps1'",
     "autoupdate": {
         "url": "https://dldir1.qq.com/tgc/wegame/full/WeGameSetup$version_gj.exe#/dl.7z"
     }

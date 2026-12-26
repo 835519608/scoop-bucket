@@ -58,8 +58,12 @@ if (($hookLeaf -in $uninstallPhases) -and $stopProcessNames -and $stopProcessNam
     Stop-ScoopAppProcesses -ProcessNames $stopProcessNames
 }
 
-if (($hookLeaf -in $installPhases) -and $persistMappings -and $persistMappings.Count -gt 0) {
-    Install-PersistDataLinks -Mappings $persistMappings -Log:$true
+if ($hookLeaf -in $installPhases) {
+    if ($persistMappings -and $persistMappings.Count -gt 0) {
+        Install-PersistDataLinks -Mappings $persistMappings -Log:$true
+    }
+    # Scoop persist_data 在 post_install 前执行，会留下 <name>.original 备份；清掉避免 cleanup 删旧版失败
+    Remove-ScoopPersistOriginals -AppDir $dir -Log:$true
 }
 
 # post_uninstall：先拆联接再跑脚本（如 uuyc 清残留实目录）。
