@@ -1,13 +1,13 @@
 {
-    "version": "4.53.0.8416",
+    "version": "4.52.3.8071",
     "description": "网易 UU 远程（安装需管理员）",
     "homepage": "https://uuyc.163.com/",
     "license": {
         "identifier": "Proprietary",
         "url": "https://uuyc.163.com/"
     },
-    "url": "https://a56.gdl.netease.com/UURemote_Setup_4.53.0.8416_1225141324_gwqd.exe?key1=5813e104cfde3998a9ae7e3fd4ed11c0&key2=6b315203&n=uuyc_4.53.0.exe",
-    "hash": "b0b793768a512d1c4f0dcf5179099834903129494e2553b52ade8350ac69a81d",
+    "url": "https://a56.gdl.netease.com/UURemote_Setup_4.52.3.8071_1222131549_gwqd.exe?key1=631dc095061852f789c0c7ef0985d9dc&key2=6b3221ec&n=uuyc_4.52.3.exe",
+    "hash": "3aa31b7429a67e1cb382772aee1dbe5c004e96c6d6c72b8ef0cad6103af64ee6",
     "installer": {
         "script": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/uuyc/install.ps1'"
     },
