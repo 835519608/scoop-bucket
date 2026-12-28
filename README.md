@@ -55,7 +55,7 @@ scoop update *
 
 用户数据在 Scoop `persist`（AppData / LocalAppData / 用户目录经 Junction 联到 persist，避免占 C 盘系统盘空间——前提是 Scoop 根目录不在 C:）。
 
-快捷方式：只保留开始菜单 **Scoop Apps** 入口；安装/升级后会清掉厂商桌面图标与其它开始菜单重复项。
+快捷方式：Scoop 本身只在开始菜单 **Scoop Apps** 下创建入口。安装/升级后 hook 会再清三层残留：① 桌面/开始菜单根目录里指向本 app 的厂商 `.lnk`（如 Inno 写的 `Programs\Cursor.lnk`）；② 名称命中 `$vendorShortcutExtraNames` / 快捷方式叶名的副本；③ Scoop Apps 内「指向本 app、但不在当前 `manifest.shortcuts`」的旧入口（Scoop 升级改名时不会删旧 `.lnk`，例如曾用的 `7-Zip.lnk` vs 现在的 `7-Zip\7-Zip File Manager.lnk`）。
 
 开机自启跟应用内开关：安装器可不默认打开；更新只把 Run / 计划任务 / 服务指回 `current`；卸载才清理。若计划任务报 740，检查 exe 是否勾了「以管理员身份运行此程序」。
 

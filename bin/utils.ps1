@@ -245,12 +245,92 @@ function Remove-DesktopShortcuts {
     Remove-VendorShortcuts -Names $Names -Roots $roots -Log:$Log
 }
 
+function Get-ManifestShortcutNames {
+    <#
+    .SYNOPSIS
+      当前 manifest.shortcuts 的显示名列表（第二段，可含子目录如 7-Zip\7-Zip File Manager）。
+    #>
+    $names = [System.Collections.Generic.List[string]]::new()
+    $m = $manifest
+    if (-not $m -and (Get-Variable -Name manifest -Scope Global -ErrorAction SilentlyContinue)) {
+        $m = $global:manifest
+    }
+    if ($m -and $m.shortcuts) {
+        foreach ($s in @($m.shortcuts)) {
+            if ($null -eq $s) { continue }
+            if ($s -is [System.Collections.IList] -and $s.Count -ge 2 -and $s[1]) {
+                [void]$names.Add(([string]$s[1]).Trim())
+            }
+        }
+    }
+    return @($names | Where-Object { $_ } | Select-Object -Unique)
+}
+
+function Remove-ObsoleteScoopAppShortcuts {
+    <#
+    .SYNOPSIS
+      删掉 Scoop Apps 里「指向本 app、但不在当前 manifest.shortcuts 中」的旧 .lnk。
+      Scoop 升级时只按新名单创建、不删改名后的旧入口（如 7-Zip.lnk → 7-Zip\7-Zip File Manager.lnk）。
+    #>
+    param ([switch]$Log)
+
+    if (-not $app) { return }
+
+    $allowed = Get-ManifestShortcutNames
+    $allowedSet = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+    foreach ($n in $allowed) { [void]$allowedSet.Add($n) }
+
+    $scoopAppsDirs = @(
+        (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Scoop Apps')
+        (Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\Scoop Apps')
+    ) | Where-Object { $_ -and (Test-Path -LiteralPath $_) }
+
+    $frags = @("\apps\$app\")
+    if ($dir) { $frags += [string]$dir }
+
+    $shell = New-Object -ComObject WScript.Shell
+    foreach ($root in $scoopAppsDirs) {
+        Get-ChildItem -LiteralPath $root -Filter '*.lnk' -Recurse -ErrorAction SilentlyContinue | ForEach-Object {
+            $lnk = $_
+            try {
+                $target = [string]$shell.CreateShortcut($lnk.FullName).TargetPath
+            } catch { return }
+            $pointsHere = $false
+            foreach ($frag in $frags) {
+                if ($target -and $frag -and $target.IndexOf($frag, [StringComparison]::OrdinalIgnoreCase) -ge 0) {
+                    $pointsHere = $true
+                    break
+                }
+            }
+            if (-not $pointsHere) { return }
+
+            $rel = $lnk.FullName.Substring($root.Length).TrimStart('\')
+            if ($rel.EndsWith('.lnk', [StringComparison]::OrdinalIgnoreCase)) {
+                $rel = $rel.Substring(0, $rel.Length - 4)
+            }
+            if ($allowedSet.Contains($rel)) { return }
+
+            if ($Log) { info "[shortcut] remove obsolete Scoop Apps entry: $rel" }
+            Remove-Item -LiteralPath $lnk.FullName -Force -ErrorAction SilentlyContinue
+        }
+
+        # 清掉因此留下的空子目录（如仅含已删 7-Zip.lnk 时不误删仍有 File Manager 的 7-Zip\）
+        Get-ChildItem -LiteralPath $root -Directory -Recurse -ErrorAction SilentlyContinue |
+            Sort-Object { $_.FullName.Length } -Descending |
+            ForEach-Object {
+                if (-not (Get-ChildItem -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue | Select-Object -First 1)) {
+                    Remove-Item -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue
+                }
+            }
+    }
+}
+
 function Clear-CurrentAppVendorShortcuts {
     <#
     .SYNOPSIS
-      当前 Scoop 应用：去掉桌面/开始菜单里的厂商快捷方式，只留 Scoop Apps。
-      - 凡 Target 指向 \apps\<app>\（或 $dir）的 .lnk 一律删
-      - 桌面再按 manifest shortcuts 显示名删一层（安装器常写坏 Target）
+      当前 Scoop 应用：只留 Scoop Apps 里「当前 manifest 声明」的入口。
+      - 桌面/开始菜单（非 Scoop Apps）：Target 指向本 app，或名称命中 ExtraNames / 快捷方式叶名 → 删
+      - Scoop Apps：指向本 app 但不在当前 shortcuts 名单里的旧 .lnk → 删（补 Scoop 升级不删旧名的缺口）
     #>
     param (
         [string[]]$ExtraNames = @(),
@@ -263,30 +343,23 @@ function Clear-CurrentAppVendorShortcuts {
     [void]$frags.Add("\apps\$app\")
     if ($dir) { [void]$frags.Add([string]$dir) }
 
-    Remove-VendorShortcuts -TargetPathContains @($frags | Select-Object -Unique) -Log:$Log
-
     $labels = [System.Collections.Generic.List[string]]::new()
     foreach ($n in $ExtraNames) {
         if ($n) { [void]$labels.Add([string]$n) }
     }
-
-    $m = $manifest
-    if (-not $m -and (Get-Variable -Name manifest -Scope Global -ErrorAction SilentlyContinue)) {
-        $m = $global:manifest
+    foreach ($n in (Get-ManifestShortcutNames)) {
+        # 子目录名只取叶名做厂商根目录匹配（Programs\Cursor.lnk）；完整相对路径留给 Scoop Apps 白名单
+        $leaf = [System.IO.Path]::GetFileName($n)
+        if ($leaf) { [void]$labels.Add($leaf) }
+        if ($n -notmatch '[\\/]') { [void]$labels.Add($n) }
     }
-    if ($m -and $m.shortcuts) {
-        foreach ($s in @($m.shortcuts)) {
-            if ($null -eq $s) { continue }
-            if ($s -is [System.Collections.IList] -and $s.Count -ge 2 -and $s[1]) {
-                [void]$labels.Add([string]$s[1])
-            }
-        }
-    }
-
     $unique = @($labels | Where-Object { $_ } | Select-Object -Unique)
-    if ($unique.Count -gt 0) {
-        Remove-DesktopShortcuts -Names $unique -Log:$Log
-    }
+
+    # 名称 + Target：清桌面与开始菜单中的厂商副本（永不碰 Scoop Apps）
+    Remove-VendorShortcuts -Names $unique -TargetPathContains @($frags | Select-Object -Unique) -Log:$Log
+
+    # Scoop 升级改名后的残留（仍在 Scoop Apps 内）
+    Remove-ObsoleteScoopAppShortcuts -Log:$Log
 }
 
 #endregion
