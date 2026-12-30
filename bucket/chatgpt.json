@@ -30,7 +30,7 @@
         "CODEX_CLI_PATH": "$dir\\resources\\codex.exe",
         "CODEX_SPARKLE_ENABLED": "false"
     },
-    "notes": "%USERPROFILE%\\.codex（对话 / 凭据 / 配置）、%LOCALAPPDATA%\\OpenAI\\Codex（运行时 bin / runtimes）→ persist；MSIX 内 OPC 百分号编码文件名由 post_install 解码，内置更新已禁用（由 Scoop 管理）。",
+    "notes": "%USERPROFILE%\\.codex（对话 / 凭据 / 配置）、%LOCALAPPDATA%\\OpenAI\\Codex（运行时）、%APPDATA%\\Codex 与 %LOCALAPPDATA%\\Codex（WebView / 日志）→ persist；MSIX 内 OPC 百分号编码文件名由 post_install 解码，内置更新已禁用（由 Scoop 管理）。",
     "post_install": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/chatgpt/post_install.ps1'",
     "pre_uninstall": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/_shared/pre_uninstall.ps1'",
     "checkver": {

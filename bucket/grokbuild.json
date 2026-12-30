@@ -31,7 +31,7 @@
         ]
     ],
     "persist": "data",
-    "notes": "persist\\data；%APPDATA%\\Cursor、%LOCALAPPDATA%\\Cursor、%USERPROFILE%\\.cursor → persist。",
+    "notes": "persist\\data；%APPDATA%\\Cursor、%LOCALAPPDATA%\\Cursor、%USERPROFILE%\\.cursor、%LOCALAPPDATA%\\cursor-compile-cache、%LOCALAPPDATA%\\cursor-agent → persist。",
     "post_install": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/grokbuild/post_install.ps1'",
     "pre_uninstall": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/_shared/pre_uninstall.ps1'",
     "checkver": {

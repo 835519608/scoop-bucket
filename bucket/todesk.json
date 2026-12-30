@@ -24,7 +24,7 @@
         "Logs",
         "config.ini"
     ],
-    "notes": "%LOCALAPPDATA%\\ToDesk → persist/LocalAppData；config.ini / Logs → persist。",
+    "notes": "%LOCALAPPDATA%\\ToDesk、%PROGRAMDATA%\\ToDesk → persist；config.ini / Logs → persist。",
     "checkver": {
         "script": [
             "$h = (Invoke-WebRequest -Uri 'https://www.todesk.com/download.html' -UseBasicParsing -TimeoutSec 30).Content -replace [regex]::Escape('\\u002F'),'/'",

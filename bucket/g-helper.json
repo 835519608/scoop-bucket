@@ -3,7 +3,7 @@
     "description": "华硕笔记本轻量控制（替代 Armoury Crate）",
     "homepage": "https://g-helper.com",
     "license": "MIT",
-    "notes": "%APPDATA%\\GHelper → persist/data。",
+    "notes": "%APPDATA%\\GHelper → persist/data；%PROGRAMDATA%\\GHelper → persist/programdata。",
     "suggest": {
         ".NET Desktop Runtime 8.0": "versions/windowsdesktop-runtime-8.0"
     },

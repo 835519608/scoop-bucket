@@ -32,5 +32,5 @@
         "Profiles",
         "Tester"
     ],
-    "notes": "数据在程序旁（/portable）；多账号用 mt-clone。%PROGRAMDATA%\\MetaQuotes（含 ML）→ persist\\metatrader-shared（与 MT4 共用）。"
+    "notes": "数据在程序旁（/portable）；多账号用 mt-clone。%PROGRAMDATA%\\MetaQuotes（含 ML）与 %APPDATA%\\MetaQuotes → persist\\metatrader-shared（与 MT4 共用）。"
 }
