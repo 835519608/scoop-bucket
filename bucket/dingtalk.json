@@ -1,13 +1,13 @@
 {
-    "version": "9.0.18.261221001.202701021545",
+    "version": "9.0.20.261229012.202701111404",
     "description": "钉钉",
     "homepage": "https://www.dingtalk.com/",
     "license": {
         "identifier": "Proprietary",
         "url": "https://tms.dingtalk.com/markets/dingtalk/service-terms-zh"
     },
-    "url": "https://dtapp-cast.dingtalk.com/202701021545/4161363448dd248c171ec3a496965061/dingtalk-desktop/win_installer/Release/DingTalk_v9.0.18.261221001.exe#/dl.7z",
-    "hash": "md5:7e918df8896a7f53a7329f0d3f4eaa09",
+    "url": "https://dtapp-cast.dingtalk.com/202701111404/c1d16528038fbca753ac4764f3c94039/dingtalk-desktop/win_installer/Release/DingTalk_v9.0.20.261229012.exe#/dl.7z",
+    "hash": "md5:4bb057339b1534a2a1ba1893f3e746c2",
     "pre_install": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/dingtalk/pre_install.ps1'",
     "post_install": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/dingtalk/post_install.ps1'",
     "pre_uninstall": "& ((Get-ChildItem (Join-Path $scoopdir 'buckets\\*\\bin\\hook.ps1') -ErrorAction SilentlyContinue | Select-Object -First 1).FullName) 'hooks/_shared/pre_uninstall.ps1'",
